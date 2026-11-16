@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>مملكة الحيوان</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Reem+Kufi:wght@500;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap">
+<style>
+/* Layout: field-guide study site. Sticky chapter rail on top, one reading column, phylum cards in a 2-col grid, wide comparison tables scroll inside their own box.
+   The three germ-layer colors (ectoderm blue, mesoderm red, endoderm yellow) are the textbook convention and drive the diagrams. */
+:root{
+  --bg:#F2F6F6;--surface:#FFFFFF;--ink:#10303A;--muted:#55707A;--line:#D3DEE0;
+  --accent:#0E7C86;--accent-soft:#DAEFF0;
+  --gold:#8A5A00;--gold-soft:#FFF1CF;--gold-line:#E0B24A;
+  --note:#8C3B2E;--note-soft:#FBE7E2;
+  --ecto:#3B7DD8;--meso:#D9503F;--endo:#E3B341;
+  --display:'Reem Kufi',Tahoma,sans-serif;--body:'IBM Plex Sans Arabic',Tahoma,'Segoe UI',sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0E1A1E;--surface:#16262B;--ink:#E4EEF0;--muted:#9DB3BA;--line:#2A3E44;
+  --accent:#5CC8D0;--accent-soft:#143A3F;
+  --gold:#F2C766;--gold-soft:#3A2E12;--gold-line:#8A6A1E;
+  --note:#F0A090;--note-soft:#3B211C;
+  --ecto:#6BA3F0;--meso:#EE7A6A;--endo:#EBC866;color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0E1A1E;--surface:#16262B;--ink:#E4EEF0;--muted:#9DB3BA;--line:#2A3E44;
+  --accent:#5CC8D0;--accent-soft:#143A3F;
+  --gold:#F2C766;--gold-soft:#3A2E12;--gold-line:#8A6A1E;
+  --note:#F0A090;--note-soft:#3B211C;
+  --ecto:#6BA3F0;--meso:#EE7A6A;--endo:#EBC866;color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:64px}
+@media (prefers-reduced-motion: reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.85}
+.wrap{max-width:920px;margin:0 auto;padding:0 16px}
+header.hero{padding:36px 0 20px}
+.eyebrow{font-size:13px;color:var(--muted);letter-spacing:.03em}
+h1{font-family:var(--display);font-size:clamp(34px,7vw,54px);line-height:1.2;margin:4px 0 8px;text-wrap:balance}
+.lede{max-width:62ch;color:var(--muted);margin:0}
+nav.rail{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+nav.rail .wrap{display:flex;gap:6px;overflow-x:auto;padding-block:10px;scrollbar-width:thin}
+nav.rail a{flex:none;text-decoration:none;color:var(--ink);font-size:14px;padding:4px 12px;border:1px solid var(--line);border-radius:999px;background:var(--surface)}
+nav.rail a:hover,nav.rail a:focus-visible{border-color:var(--accent);color:var(--accent);outline:none}
+main{display:flex;flex-direction:column;gap:40px;padding:28px 0 80px}
+section>h2{font-family:var(--display);font-size:28px;line-height:1.3;margin:0 0 4px;text-wrap:balance}
+section>.sub{color:var(--muted);margin:0 0 14px;max-width:65ch}
+h3{font-size:18px;margin:0 0 6px}
+p{margin:6px 0}
+ul,ol{margin:4px 0;padding-inline-start:22px}
+li{margin:3px 0}
+.en{direction:ltr;unicode-bidi:isolate;font-size:.9em;color:var(--muted)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.grid>*{min-width:0}
+.stack{display:flex;flex-direction:column;gap:14px}
+/* olympiad callout */
+.oly{background:var(--gold-soft);border:1px solid var(--gold-line);border-radius:12px;padding:12px 16px;margin-top:12px}
+.oly b.k{display:block;color:var(--gold);font-size:13px;letter-spacing:.02em;margin-bottom:2px}
+.bagnote{background:var(--note-soft);border:1px solid var(--note);border-radius:12px;padding:14px 16px}
+.bagnote h3{color:var(--note)}
+/* phylum cards */
+.ph{display:flex;flex-direction:column;gap:8px}
+.ph .hd{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:8px}
+.ph .hd h3{font-family:var(--display);font-size:21px;margin:0}
+.ph .gist{color:var(--muted);margin:0}
+dl{display:grid;grid-template-columns:max-content 1fr;gap:4px 12px;margin:0;font-size:15px}
+dt{color:var(--muted)}
+dd{margin:0;min-width:0}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font-size:13px;padding:2px 10px;border-radius:999px;background:var(--accent-soft);color:var(--accent);font-weight:500}
+/* body cavity diagrams */
+.cav{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}
+.cav figure{margin:0;text-align:center}
+.cav svg{width:140px;height:140px;max-width:100%}
+.cav figcaption b{display:block}
+.cav figcaption span{font-size:14px;color:var(--muted)}
+.e{fill:var(--ecto)} .m{fill:var(--meso)} .n{fill:var(--endo)} .c{fill:var(--surface)}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:14px;color:var(--muted);margin-top:10px;justify-content:center}
+.sw{display:inline-block;width:12px;height:12px;border-radius:3px;margin-inline-end:6px;vertical-align:-1px}
+/* tree */
+.tree,.tree ul{list-style:none;margin:0;padding:0}
+.tree ul{padding-inline-start:22px;border-inline-start:2px solid var(--line);margin-inline-start:10px}
+.tree li{position:relative;padding:5px 0}
+.tree ul>li::before{content:"";position:absolute;inset-inline-start:-22px;top:21px;width:18px;border-top:2px solid var(--line)}
+.node{display:inline-flex;flex-wrap:wrap;gap:2px 8px;align-items:baseline;padding:5px 12px;border-radius:8px;border:1px solid var(--line);background:var(--bg)}
+.node.key{background:var(--accent-soft);border-color:var(--accent)}
+.node small{font-size:13px;color:var(--muted)}
+/* tables */
+.tw{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;font-size:14.5px;font-variant-numeric:tabular-nums}
+th,td{padding:8px 10px;text-align:right;vertical-align:top;border-bottom:1px solid var(--line);border-inline-start:1px solid var(--line)}
+th:first-child,td:first-child{border-inline-start:0;font-weight:600;white-space:nowrap}
+tr:last-child td{border-bottom:0}
+thead th{background:var(--accent-soft);color:var(--ink);font-weight:600;white-space:nowrap}
+table.wide{min-width:860px}
+/* quiz */
+.qz{display:flex;flex-direction:column;gap:12px}
+.qz .clue{font-size:17px}
+.qz .opts{display:flex;flex-wrap:wrap;gap:8px}
+button{font-family:var(--body);font-size:15px;padding:8px 16px;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--accent)}
+button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+button.primary{background:var(--accent);color:var(--bg);border-color:var(--accent);font-weight:600}
+button.right{background:var(--accent-soft);border-color:var(--accent)}
+button.wrong{background:var(--note-soft);border-color:var(--note)}
+.fb{min-height:1.8em;color:var(--muted)}
+details{border:1px solid var(--line);border-radius:10px;padding:10px 14px;background:var(--surface)}
+summary{cursor:pointer;font-weight:500}
+summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+details p{color:var(--muted)}
+footer{color:var(--muted);font-size:14px;border-top:1px solid var(--line);padding:18px 0 40px}
+</style>
+<style>nav.site{display:flex;flex-wrap:wrap;gap:6px 14px;max-width:920px;margin:0 auto;padding:12px 16px 0;font-size:14px}nav.site a{color:var(--muted);text-decoration:none;padding:4px 0}nav.site a:hover,nav.site a:focus-visible{color:var(--accent);text-decoration:underline}nav.site a[aria-current]{color:var(--accent);font-weight:600}</style>
+</head>
+<body>
+<nav class="site" aria-label="صفحات الموقع"><a href="./">الرئيسية</a><a href="bacteria.html">بدائيات النوى</a><a href="protists.html">الطلائعيات</a><a href="fungi.html">الفطريات</a><a href="plants.html">النبات</a><a href="animals.html" aria-current="page">الحيوان</a><a href="ecology.html">علم البيئة</a></nav>
+
+<div class="wrap">
+<header class="hero">
+<div class="eyebrow">مذكرة مذاكرة · أولمبياد نسمو · المرحلة الثانية · الفصل السادس</div>
+<h1>مملكة الحيوان</h1>
+<p class="lede">شرح كامل من الإسفنجيات إلى الثدييات، مرتب على حقيبة المرحلة الثانية (صفحة 75 إلى 96)، ومعه معلومات تفيدك في أسئلة الأولمبياد وجداول مقارنة وأسئلة تختبر فيها نفسك.</p>
+</header>
+</div>
+
+<nav class="rail" aria-label="أقسام الصفحة"><div class="wrap">
+<a href="#general">الخصائص العامة</a>
+<a href="#bodyplan">خطة بناء الجسم</a>
+<a href="#tree">شجرة الحيوانات</a>
+<a href="#phyla">اللافقاريات</a>
+<a href="#arthropods">المفصليات</a>
+<a href="#chordates">الحبليات</a>
+<a href="#vertebrates">الفقاريات</a>
+<a href="#compare">جداول المقارنة</a>
+<a href="#traps">فخاخ الأولمبياد</a>
+<a href="#selftest">اختبر نفسك</a>
+</div></nav>
+
+<div class="wrap"><main>
+
+<section id="general">
+<h2>الخصائص العامة للحيوان</h2>
+<p class="sub">تسع صفات تجمع كل الحيوانات تقريباً.</p>
+<div class="card">
+<ul>
+<li><b>عديدة الخلايا</b> <span class="en">Multicellular</span>، وخلاياها متخصصة.</li>
+<li><b>حقيقية النوى</b> <span class="en">Eukaryotic</span>، وخلاياها <b>بدون جدار خلوي</b>.</li>
+<li><b>غير ذاتية التغذية</b> <span class="en">Heterotrophic</span>: تبتلع الغذاء ثم تهضمه داخل الجسم. (الفطريات عكسها: تهضم خارج الجسم ثم تمتص.)</li>
+<li>لها <b>أنسجة متخصصة</b>، وأهمها العضلية والعصبية، وهذي ما توجد إلا في الحيوانات.</li>
+<li>لها <b>تناظر</b>: جانبي في أغلبها، وشعاعي في بعضها.</li>
+<li>أغلبها له <b>تجويف جسمي</b> يثبّت الأعضاء ويسهّل نموها وحركتها.</li>
+<li>تبدأ من <b>بويضة مخصبة</b> <span class="en">Zygote</span> وتمر بمراحل نمو جنيني.</li>
+<li><b>تتحرك</b> في مرحلة وحدة على الأقل من حياتها.</li>
+<li>أغلبها يتكاثر <b>جنسياً</b>، والطور السائد فيها ثنائي المجموعة 2n.</li>
+</ul>
+<div class="oly"><b class="k">معلومة للأولمبياد</b>أقرب الطلائعيات للحيوانات هي السوطيات المطوّقة <span class="en">Choanoflagellates</span>، لأنها تشبه الخلايا المطوّقة في الإسفنج. والحيوانات والفطريات من مجموعة وحدة اسمها <span class="en">Opisthokonta</span>.</div>
+</div>
+</section>
+
+<section id="bodyplan">
+<h2>تطور خطة بناء الجسم</h2>
+<p class="sub">خمس صفات يُصنَّف الحيوان عليها، وهي أهم جزء في الفصل، لأن أسئلة الجداول كلها مبنية عليها.</p>
+<div class="stack">
+
+<div class="card">
+<h3>1. الأنسجة <span class="en">Tissues</span></h3>
+<p>كل الحيوانات لها أنسجة حقيقية <b>ما عدا الإسفنجيات</b>. والحيوانات اللي لها أنسجة تنقسم حسب عدد الطبقات الجنينية:</p>
+<ul>
+<li><b>ثنائية الطبقات</b> <span class="en">Diploblastic</span>: أديم خارجي وأديم داخلي فقط، مثل اللاسعات.</li>
+<li><b>ثلاثية الطبقات</b> <span class="en">Triploblastic</span>: يضاف الأديم المتوسط <span class="en">Mesoderm</span> اللي يكوّن العضلات والأعضاء. كل الحيوانات من الديدان المفلطحة وطالع.</li>
+</ul>
+</div>
+
+<div class="card">
+<h3>2. التناظر <span class="en">Symmetry</span></h3>
+<ul>
+<li><b>عديمة التناظر</b>: أغلب الإسفنجيات.</li>
+<li><b>شعاعي</b> <span class="en">Radial</span>: يُقسم الجسم لأقسام متماثلة حول محور، مثل قنديل البحر. يناسب الحيوان الجالس أو اللي يطفو، لأنه يستقبل المؤثرات من كل الجهات.</li>
+<li><b>جانبي</b> <span class="en">Bilateral</span>: نصفان أيمن وأيسر متماثلان. يرتبط بظهور <b>الرأس</b> وتجمع الأعصاب والحواس فيه <span class="en">Cephalization</span>، ويناسب الحركة باتجاه واحد.</li>
+</ul>
+</div>
+
+<div class="card">
+<h3>3. التجويف الجسمي <span class="en">Body cavity</span></h3>
+<p>مقطع عرضي في ثلاثة أنواع من الحيوانات ثلاثية الطبقات. ركّز على مكان الأديم المتوسط (الأحمر):</p>
+<div class="cav">
+<figure>
+<svg viewBox="0 0 140 140" role="img" aria-label="مقطع عرضي لحيوان عديم التجويف: الأديم المتوسط يملأ كل الفراغ بين الجدار والقناة الهضمية"><circle class="e" cx="70" cy="70" r="62"/><circle class="m" cx="70" cy="70" r="53"/><circle class="n" cx="70" cy="70" r="20"/><circle class="c" cx="70" cy="70" r="11"/></svg>
+<figcaption><b>عديمة التجويف</b><span class="en">Acoelomate</span><br><span>الجسم مليان أنسجة. مثال: الديدان المفلطحة.</span></figcaption>
+</figure>
+<figure>
+<svg viewBox="0 0 140 140" role="img" aria-label="مقطع عرضي لحيوان كاذب التجويف: الأديم المتوسط يبطن الجدار فقط ولا يحيط بالقناة الهضمية"><circle class="e" cx="70" cy="70" r="62"/><circle class="m" cx="70" cy="70" r="53"/><circle class="c" cx="70" cy="70" r="44"/><circle class="n" cx="70" cy="70" r="20"/><circle class="c" cx="70" cy="70" r="11"/></svg>
+<figcaption><b>كاذبة التجويف</b><span class="en">Pseudocoelomate</span><br><span>تجويف مبطن بالأديم المتوسط من جهة الجدار فقط. مثال: الديدان الأسطوانية.</span></figcaption>
+</figure>
+<figure>
+<svg viewBox="0 0 140 140" role="img" aria-label="مقطع عرضي لحيوان حقيقي التجويف: الأديم المتوسط يبطن الجدار ويحيط بالقناة الهضمية"><circle class="e" cx="70" cy="70" r="62"/><circle class="m" cx="70" cy="70" r="53"/><circle class="c" cx="70" cy="70" r="44"/><circle class="m" cx="70" cy="70" r="28"/><circle class="n" cx="70" cy="70" r="20"/><circle class="c" cx="70" cy="70" r="11"/></svg>
+<figcaption><b>حقيقية التجويف</b><span class="en">Coelomate</span><br><span>تجويف مبطن بالأديم المتوسط من الجهتين. مثال: الحلقية، الرخويات، المفصليات، الفقاريات.</span></figcaption>
+</figure>
+</div>
+<div class="legend"><span><span class="sw" style="background:var(--ecto)"></span>الأديم الخارجي</span><span><span class="sw" style="background:var(--meso)"></span>الأديم المتوسط</span><span><span class="sw" style="background:var(--endo)"></span>الأديم الداخلي (القناة الهضمية)</span></div>
+<div class="oly"><b class="k">معلومة للأولمبياد</b>السؤال يجي كمقطع عرضي مرسوم ويطلب منك تحدد النوع. القاعدة: إذا القناة الهضمية <b>محاطة بأديم متوسط</b> والتجويف بينها وبين الجدار، فالتجويف حقيقي. وفائدة التجويف: الأعضاء تتحرك مستقلة عن جدار الجسم، والسائل داخله يشتغل هيكلاً هيدروستاتيكياً.</div>
+</div>
+
+<div class="card">
+<h3>4. التطور الجنيني <span class="en">Development</span></h3>
+<p>في الجنين المبكر تظهر فتحة اسمها <span class="en">Blastopore</span>، ومصيرها يقسم الحيوانات الجانبية إلى مجموعتين:</p>
+<div class="tw"><table>
+<thead><tr><th>الصفة</th><th>أوليات الفم <span class="en">Protostomes</span></th><th>ثانويات الفم <span class="en">Deuterostomes</span></th></tr></thead>
+<tbody>
+<tr><td>مصير الـ Blastopore</td><td>يصير <b>الفم</b> أولاً</td><td>يصير <b>الشرج</b> أولاً، والفم يتكون لاحقاً</td></tr>
+<tr><td>التفلج</td><td>حلزوني ومحدد المصير</td><td>شعاعي وغير محدد المصير</td></tr>
+<tr><td>من تشمل</td><td>المفلطحة، الأسطوانية، الرخويات، الحلقية، المفصليات</td><td>شوكيات الجلد والحبليات (ومنها كل الفقاريات)</td></tr>
+</tbody></table></div>
+<div class="oly"><b class="k">معلومة للأولمبياد</b>التفلج غير محدد المصير في ثانويات الفم هو سبب إمكانية <b>التوائم المتطابقة</b>: لو انفصلت خلايا الجنين المبكر، كل خلية تقدر تكوّن فرداً كاملاً. (صف التفلج من Campbell، مو مذكور في الحقيبة.)</div>
+</div>
+
+<div class="card">
+<h3>5. التجزؤ <span class="en">Segmentation</span></h3>
+<p>تقسيم الجسم إلى قطع متكررة. يعطي مرونة في الحركة ويوزع الوظائف بين القطع. واضح في <b>الديدان الحلقية والمفصليات والحبليات</b> (الفقرات والعضلات عندنا مجزأة).</p>
+</div>
+
+</div>
+</section>
+
+<section id="tree">
+<h2>شجرة الحيوانات</h2>
+<p class="sub">كل فرع يبدأ بصفة جديدة ظهرت. احفظ الصفة اللي عند كل تفرع.</p>
+<div class="card">
+<ul class="tree">
+<li><span class="node key"><b>الحيوانات</b><small>عديدة الخلايا، غير ذاتية التغذية</small></span>
+<ul>
+<li><span class="node"><b>الإسفنجيات</b><span class="en">Porifera</span><small>بلا أنسجة حقيقية</small></span></li>
+<li><span class="node key"><b>أنسجة حقيقية</b></span>
+<ul>
+<li><span class="node"><b>اللاسعات</b><span class="en">Cnidaria</span><small>تناظر شعاعي، طبقتان</small></span></li>
+<li><span class="node key"><b>تناظر جانبي + ثلاث طبقات</b></span>
+<ul>
+<li><span class="node key"><b>أوليات الفم</b><span class="en">Protostomes</span></span>
+<ul>
+<li><span class="node"><b>الديدان المفلطحة</b><span class="en">Platyhelminthes</span><small>عديمة التجويف</small></span></li>
+<li><span class="node"><b>الديدان الأسطوانية</b><span class="en">Nematoda</span><small>تجويف كاذب</small></span></li>
+<li><span class="node"><b>الرخويات</b><span class="en">Mollusca</span><small>تجويف حقيقي</small></span></li>
+<li><span class="node"><b>الديدان الحلقية</b><span class="en">Annelida</span><small>تجويف حقيقي، مجزأة</small></span></li>
+<li><span class="node"><b>المفصليات</b><span class="en">Arthropoda</span><small>تجويف حقيقي، مجزأة، هيكل خارجي</small></span></li>
+</ul></li>
+<li><span class="node key"><b>ثانويات الفم</b><span class="en">Deuterostomes</span></span>
+<ul>
+<li><span class="node"><b>شوكيات الجلد</b><span class="en">Echinodermata</span><small>البالغ شعاعي واليرقة جانبية</small></span></li>
+<li><span class="node"><b>الحبليات</b><span class="en">Chordata</span><small>حبل ظهري</small></span>
+<ul>
+<li><span class="node"><b>حبليات لافقارية</b><small>السهيم والكيسيات</small></span></li>
+<li><span class="node"><b>الفقاريات</b><small>أسماك، برمائيات، زواحف، طيور، ثدييات</small></span></li>
+</ul></li>
+</ul></li>
+</ul></li>
+</ul></li>
+</ul></li>
+</ul>
+<div class="oly"><b class="k">معلومة للأولمبياد</b>نجم البحر أقرب تطورياً للإنسان من الحشرة، لأن الاثنين ثانويات فم. والديدان الأسطوانية والمفصليات تتشارك صفة الانسلاخ <span class="en">Ecdysis</span>، وتجمعها المراجع الحديثة في مجموعة <span class="en">Ecdysozoa</span>.</div>
+</div>
+</section>
+
+<section id="phyla">
+<h2>اللافقاريات شعبة شعبة</h2>
+<p class="sub">حيوانات بلا عمود فقري، وهي أغلب أنواع المملكة الحيوانية. كل بطاقة فيها نفس البنود عشان تقارن بسهولة.</p>
+<div class="grid" id="phylaGrid"></div>
+
+<div class="card" style="margin-top:14px">
+<h3>الديدان المفلطحة: الطوائف الثلاث</h3>
+<div class="tw"><table>
+<thead><tr><th>الطائفة</th><th>مثال</th><th>العائل الأول</th><th>العائل الثاني</th><th>المرض</th></tr></thead>
+<tbody>
+<tr><td>التربلاريا <span class="en">Turbellaria</span></td><td>البلاناريا</td><td>لا يوجد (حرة المعيشة)</td><td>لا يوجد</td><td>لا يوجد</td></tr>
+<tr><td>المثقبة <span class="en">Trematoda</span></td><td>الشستوسوما، دودة الكبد</td><td>الحلزون</td><td>الإنسان</td><td>البلهارسيا</td></tr>
+<tr><td>السستودا <span class="en">Cestoda</span></td><td>الدودة الشريطية</td><td>لا يوجد</td><td>الإنسان أو الحيوان</td><td>أمراض متعددة</td></tr>
+</tbody></table></div>
+<div class="oly"><b class="k">معلومة للأولمبياد</b>الدودة الشريطية <b>ما لها جهاز هضمي ولا فم</b>، وتمتص الغذاء المهضوم جاهزاً عبر سطح جسمها، وجسمها قطع متكررة مليانة أعضاء تكاثر. هذا مثال التكيف مع التطفل: تفقد ما لا تحتاجه وتزيد إنتاج البيض.</div>
+</div>
+</section>
+
+<section id="arthropods">
+<h2>المفصليات بالتفصيل</h2>
+<p class="sub">أكبر شعبة في المملكة الحيوانية. اسمها من زوائدها المفصلية (الأرجل وقرون الاستشعار).</p>
+<div class="stack">
+<div class="card">
+<ul>
+<li><b>الهيكل الخارجي</b> من الكيتين: يحمي ويدعم ويمنع فقد الماء، لكنه ما ينمو، فالحيوان <b>ينسلخ</b> <span class="en">Molting</span> ويكوّن هيكلاً أكبر.</li>
+<li><b>الجسم مقسم</b>: رأس وصدر وبطن، أو رأس-صدر وبطن.</li>
+<li><b>الدوران مفتوح</b>، و<b>الإخراج بأنابيب ملبيجي</b> <span class="en">Malpighian tubules</span>.</li>
+<li><b>التنفس</b>: خياشيم (جراد البحر)، قصيبات هوائية (الحشرات)، رئات كتابية (العناكب).</li>
+<li><b>الحواس</b>: عيون مركبة وطبلة للسمع. والإخصاب داخلي.</li>
+</ul>
+<div class="oly"><b class="k">معلومة للأولمبياد</b>القصيبات الهوائية توصل الأكسجين <b>مباشرة للخلايا</b>، فدم الحشرات ما ينقل الأكسجين، وعشان كذا الدوران المفتوح يكفيها رغم نشاطها. وهذا النظام هو اللي يحدّ من حجم الحشرات.</div>
+</div>
+<div class="tw"><table>
+<thead><tr><th>الطائفة</th><th>تقسيم الجسم</th><th>الأرجل</th><th>قرون الاستشعار</th><th>المعيشة</th><th>أمثلة</th></tr></thead>
+<tbody>
+<tr><td>العنكبيات <span class="en">Arachnida</span></td><td>رأس-صدر وبطن</td><td>4 أزواج</td><td>لا توجد، ولها كلّابات <span class="en">Chelicerae</span></td><td>برية</td><td>العنكبوت، العقرب، القراد</td></tr>
+<tr><td>القشريات <span class="en">Crustacea</span></td><td>رأس-صدر وبطن</td><td>زوائد عديدة</td><td>زوجان</td><td>مائية، وتتنفس بالخياشيم</td><td>السرطان، الجمبري، الاستاكوزا</td></tr>
+<tr><td>الحشرات <span class="en">Insecta</span></td><td>رأس وصدر وبطن</td><td>3 أزواج</td><td>زوج واحد</td><td>برية وهوائية، ومعظمها يطير</td><td>الفراشة، النحلة، النملة</td></tr>
+</tbody></table></div>
+<div class="grid">
+<div class="card">
+<h3>التحول الكامل</h3>
+<p>بيضة ← يرقة ← عذراء داخل شرنقة ← حشرة كاملة.</p>
+<p class="en" style="direction:rtl">مثال: الفراشة، النحلة، الذبابة، الخنفساء.</p>
+</div>
+<div class="card">
+<h3>التحول غير الكامل</h3>
+<p>بيضة ← حورية (تشبه البالغ، بلا أجنحة وغير ناضجة جنسياً) ← حشرة كاملة.</p>
+<p class="en" style="direction:rtl">مثال: الجراد، الصرصور.</p>
+</div>
+</div>
+<div class="card">
+<h3>أجزاء الفم في الحشرات</h3>
+<div class="chips"><span class="chip">ثاقب ماص: البعوض</span><span class="chip">أنبوبي ماص: الفراش</span><span class="chip">إسفنجي: الذباب</span><span class="chip">قارض: الجراد</span></div>
+<div class="oly"><b class="k">معلومة للأولمبياد</b>فائدة التحول الكامل: اليرقة والبالغ يأكلان غذاءً مختلفاً ويعيشان في مكان مختلف، فما يتنافسان. سؤال يجي بصيغة "ما الميزة التكيفية؟".</div>
+</div>
+</div>
+</section>
+
+<section id="chordates">
+<h2>الحبليات</h2>
+<p class="sub">كل حبلي تظهر فيه هذي الصفات في مرحلة من حياته على الأقل، حتى لو اختفت في البالغ.</p>
+<div class="card">
+<ol>
+<li><b>الحبل الظهري</b> <span class="en">Notochord</span>: قضيب مرن يدعم الجسم. في الفقاريات يحل محله العمود الفقري.</li>
+<li><b>الحبل العصبي الظهري الأنبوبي</b> <span class="en">Dorsal hollow nerve cord</span>: يصير الدماغ والحبل الشوكي.</li>
+<li><b>الجيوب (الأكياس) البلعومية</b> <span class="en">Pharyngeal pouches</span>: تصير خياشيم في الأسماك، وتراكيب في الرأس والرقبة في الفقاريات البرية.</li>
+<li><b>الذيل خلف الشرجي</b> <span class="en">Post-anal tail</span>.</li>
+<li><b>الغدة الدرقية الأولية</b>.</li>
+</ol>
+<p><b>الحبليات اللافقارية</b> لها حبل ظهري وحبل عصبي بدون عمود فقري، وهي نوعان: <b>السهيم</b> <span class="en">Lancelet</span> اللي يحتفظ بالصفات كلها طول حياته، و<b>الكيسيات</b> <span class="en">Tunicates</span> اللي تظهر الصفات في يرقتها وتفقد أغلبها في البالغ الجالس.</p>
+<div class="oly"><b class="k">معلومة للأولمبياد</b>جنين الإنسان له جيوب بلعومية وذيل، وهذا دليل تشريحي على الأصل المشترك للحبليات. وانتبه: الحبل الظهري غير الحبل الشوكي. الأول دعامة، والثاني جهاز عصبي.</div>
+</div>
+</section>
+
+<section id="vertebrates">
+<h2>الفقاريات</h2>
+<p class="sub">هيكل داخلي عظمي أو غضروفي، وجهاز عصبي فيه دماغ وحبل شوكي، ودوران مغلق، وأعضاء حس متخصصة.</p>
+<div class="grid" id="vertGrid"></div>
+
+<div class="card" style="margin-top:14px">
+<h3>البيضة الرهلية <span class="en">Amniotic egg</span></h3>
+<p>أهم تكيف خلّى الزواحف والطيور تتكاثر بعيداً عن الماء. طبقاتها من الداخل للخارج:</p>
+<div class="tw"><table>
+<thead><tr><th>الغشاء</th><th>الوظيفة</th></tr></thead>
+<tbody>
+<tr><td>الغشاء الرهلي <span class="en">Amnion</span></td><td>يحيط بالجنين بسائل يحميه من الصدمات والجفاف</td></tr>
+<tr><td>كيس الممبار <span class="en">Allantois</span></td><td>يخزن الفضلات النيتروجينية</td></tr>
+<tr><td>الكوريون <span class="en">Chorion</span></td><td>يسمح بتبادل الغازات (دخول الأكسجين)</td></tr>
+<tr><td>كيس المح <span class="en">Yolk sac</span></td><td>يخزن الغذاء</td></tr>
+<tr><td>القشرة</td><td>تحمي البيضة من الجفاف</td></tr>
+</tbody></table></div>
+<div class="oly"><b class="k">معلومة للأولمبياد</b>الزواحف والطيور والثدييات كلها <b>رهليات</b> <span class="en">Amniotes</span>. والجنين داخل بيضة مغلقة ما يقدر يتخلص من الأمونيا السامة، فيخرج <b>حمض البوليك</b> غير الذائب ويخزنه في كيس الممبار. اربط دايماً بين نوع الفضلات وتوفر الماء.</div>
+</div>
+
+<div class="card" style="margin-top:14px">
+<h3>تكيفات الطيور للطيران</h3>
+<ul>
+<li><b>الريش</b> من بروتين الكيراتين: محيطي للطيران ويغطي الجسم، وزغبي تحته للعزل الحراري. والغدة الزيتية عند قاعدة الذيل تخلي الريش مقاوماً للماء.</li>
+<li><b>العظام</b> خفيفة فيها تجاويف هوائية، وملتحمة فتزيد صلابة الهيكل.</li>
+<li><b>عظم القص</b> كبير وفيه بروز ترتبط به عضلات الصدر، اللي توصل 30% من وزن الطائر.</li>
+<li><b>التنفس</b>: أكياس هوائية، والهواء يمر في الرئة <b>باتجاه واحد</b>، فالتبادل الغازي أكفأ من الثدييات.</li>
+<li><b>تخفيف الوزن</b>: ما فيه أسنان ولا مثانة بولية. الحوصلة تخزن الطعام، والقانصة تطحنه بمساعدة حصى صغيرة.</li>
+<li><b>قلب بأربع حجرات</b>، وثابتة درجة الحرارة.</li>
+</ul>
+</div>
+</section>
+
+<section id="compare">
+<h2>جداول المقارنة</h2>
+<p class="sub">الجدولان اللي تراجعهما قبل الاختبار. اسحب الجدول بالعرض لو ما ظهر كله.</p>
+<h3>اللافقاريات</h3>
+<div class="tw"><table class="wide" id="invTable"></table></div>
+<h3 style="margin-top:22px">الفقاريات</h3>
+<div class="tw"><table class="wide">
+<thead><tr><th>المجموعة</th><th>الهيكل</th><th>الجلد</th><th>التنفس</th><th>حجرات القلب</th><th>الحرارة</th><th>الإخصاب</th><th>الفضلات النيتروجينية</th></tr></thead>
+<tbody>
+<tr><td>اللافكية</td><td>غضروفي، وحبل ظهري دائم</td><td>أملس بلا قشور</td><td>خياشيم</td><td>2</td><td>متغيرة</td><td>خارجي</td><td>أمونيا</td></tr>
+<tr><td>الغضروفية</td><td>غضروفي</td><td>قشور صفائحية <span class="en">Placoid</span></td><td>خياشيم</td><td>2</td><td>متغيرة</td><td>داخلي غالباً</td><td>يوريا</td></tr>
+<tr><td>العظمية</td><td>عظمي</td><td>قشور دائرية أو مشطية</td><td>خياشيم بغطاء</td><td>2</td><td>متغيرة</td><td>خارجي غالباً</td><td>أمونيا</td></tr>
+<tr><td>البرمائيات</td><td>عظمي</td><td>رطب بلا قشور</td><td>خياشيم ثم رئتان وجلد</td><td>3</td><td>متغيرة</td><td>خارجي</td><td>أمونيا ثم يوريا</td></tr>
+<tr><td>الزواحف</td><td>عظمي</td><td>جاف حرشفي</td><td>رئتان</td><td>3 (التماسيح 4)</td><td>متغيرة</td><td>داخلي</td><td>حمض البوليك</td></tr>
+<tr><td>الطيور</td><td>عظمي خفيف</td><td>ريش</td><td>رئتان وأكياس هوائية</td><td>4</td><td>ثابتة</td><td>داخلي</td><td>حمض البوليك</td></tr>
+<tr><td>الثدييات</td><td>عظمي</td><td>شعر</td><td>رئتان وحجاب حاجز</td><td>4</td><td>ثابتة</td><td>داخلي</td><td>يوريا</td></tr>
+</tbody></table></div>
+<div class="oly"><b class="k">معلومة للأولمبياد</b>ثلاث سلاسل تتدرج مع الانتقال من الماء لليابسة: <b>القلب</b> 2 ← 3 ← 4 حجرات (فصل الدم المؤكسج عن غير المؤكسج)، و<b>الفضلات</b> أمونيا ← يوريا ← حمض البوليك (توفير الماء)، و<b>الإخصاب</b> خارجي ← داخلي (حماية الأمشاج من الجفاف).</div>
+</section>
+
+<section id="traps">
+<h2>فخاخ الأولمبياد</h2>
+<p class="sub">عبارات تجي كخيارات في الأسئلة، وأغلبها خطأ بسبب كلمة وحدة.</p>
+<div class="stack">
+<div class="card">
+<ul>
+<li>"نجم البحر شعاعي التناظر، إذاً هو قريب من اللاسعات" <b>خطأ</b>. يرقته جانبية التناظر، وهو ثانوي الفم مثل الحبليات.</li>
+<li>"كل الرخويات دورانها مفتوح" <b>خطأ</b>. الأخطبوط والحبار دورانها مغلق لأنها سريعة ونشطة.</li>
+<li>"الديدان الأسطوانية مجزأة مثل الحلقية" <b>خطأ</b>. جسمها أسطواني غير مقسم، وتجويفها كاذب.</li>
+<li>"الإسفنج نبات لأنه ما يتحرك" <b>خطأ</b>. هو حيوان: عديد الخلايا، غير ذاتي التغذية، وبلا جدار خلوي. بس ما له أنسجة حقيقية.</li>
+<li>"اللاسعات لها قناة هضمية كاملة" <b>خطأ</b>. لها تجويف معوي وعائي بفتحة وحدة تشتغل فماً وشرجاً.</li>
+<li>"العنكبوت حشرة" <b>خطأ</b>. له 4 أزواج أرجل وجسم من قسمين وبلا قرون استشعار.</li>
+<li>"كل الأسماك لها مثانة هوائية" <b>خطأ</b>. الغضروفية ما عندها، فتسبح باستمرار عشان ما تغرق.</li>
+<li>"كل الزواحف قلبها 3 حجرات" <b>خطأ</b>. التماسيح 4 حجرات.</li>
+<li>"الخفاش طائر والحوت سمكة" <b>خطأ</b>. الاثنان ثدييان: شعر وغدد لبنية وحجاب حاجز.</li>
+<li>"الحبل الظهري هو الحبل الشوكي" <b>خطأ</b>. الأول دعامة مرنة، والثاني نسيج عصبي.</li>
+</ul>
+</div>
+<div class="bagnote">
+<h3>ثلاث نقاط تختلف فيها الحقيبة عن المراجع العلمية</h3>
+<p>الاختبار يعتمد غالباً على البيانات داخل السؤال نفسه، لكن اعرف الصيغتين عشان ما تتلخبط:</p>
+<ul>
+<li><b>إخراج الديدان الأسطوانية</b>: الحقيبة تكتب "الخلايا اللهبية"، والمراجع مثل Campbell تخص الخلايا اللهبية بالديدان المفلطحة، وتذكر للأسطوانية قنوات إخراجية خاصة.</li>
+<li><b>إخصاب الزواحف والطيور</b>: الحقيبة تكتب "خارجي"، والمقصود إن البيض يُوضع ويتطور خارج جسم الأم. أما اندماج الأمشاج نفسه فيصير <b>داخل</b> جسم الأنثى، لأن القشرة تتكون حول البيضة بعد الإخصاب.</li>
+<li><b>طبقات الإسفنج</b>: الحقيبة تضع الخلايا المطوّقة ذات الأسواط في الطبقة الخارجية، والمراجع تضعها في البطانة الداخلية حيث تحرك الماء وتصطاد الغذاء.</li>
+</ul>
+</div>
+</div>
+</section>
+
+<section id="selftest">
+<h2>اختبر نفسك</h2>
+<p class="sub">أولاً لعبة "حدّد الشعبة" بنفس أسلوب أسئلة الجداول، ثم أسئلة تفكير.</p>
+<div class="card qz">
+<div class="eyebrow" id="qzCount">الحيوان 1 من 8</div>
+<div class="clue" id="qzClue"></div>
+<div class="opts" id="qzOpts"></div>
+<div class="fb" id="qzFb" role="status"></div>
+<div><button class="primary" id="qzNext" type="button">الحيوان التالي</button></div>
+</div>
+<div class="stack" style="margin-top:14px">
+<details><summary>1. ليش الحيوانات السريعة مثل الأخطبوط تحتاج دوراناً مغلقاً؟</summary><p>في الدوران المغلق الدم يبقى داخل أوعية تحت ضغط عالٍ، فيوصل الأكسجين للأنسجة أسرع، وهذا يناسب معدل الأيض العالي. الدوران المفتوح ضغطه منخفض ويكفي الحيوانات البطيئة.</p></details>
+<details><summary>2. حيوان بحري له حبل ظهري وجيوب بلعومية في اليرقة فقط، والبالغ جالس يرشّح الماء. ما هو؟</summary><p>من الكيسيات (حبليات لافقارية). تصنيفه مبني على صفات اليرقة.</p></details>
+<details><summary>3. ليش الطيور والزواحف تخرج حمض البوليك والثدييات تخرج اليوريا؟</summary><p>الجنين داخل بيضة مغلقة يحتاج فضلات غير ذائبة وغير سامة تتخزن بدون ماء، وحمض البوليك يوفر الماء في البالغ ويخفف الوزن عند الطيور. جنين الثدييات يتخلص من اليوريا الذائبة عبر المشيمة.</p></details>
+<details><summary>4. دودة أسطوانية الشكل، جسمها مقسم لحلقات، ودورانها مغلق. حلقية أو أسطوانية؟</summary><p>حلقية. الشكل الأسطواني موجود في الاثنتين، والفرق في التجزؤ والتجويف الحقيقي والدوران المغلق.</p></details>
+<details><summary>5. ما الصفة اللي تجمع الإنسان ونجم البحر وتفرقهما عن الحشرة؟</summary><p>الاثنان من ثانويات الفم: الـ Blastopore يصير الشرج أولاً.</p></details>
+<details><summary>6. ليش قلب بثلاث حجرات أقل كفاءة من قلب بأربع؟</summary><p>البطين واحد، فيختلط الدم المؤكسج مع غير المؤكسج جزئياً، ويوصل للجسم دم أقل تشبعاً بالأكسجين. الفصل الكامل في القلب الرباعي يدعم الأيض العالي في ثابتات الحرارة.</p></details>
+</div>
+</section>
+
+</main>
+<footer>المصدر الأساسي: حقيبة المرحلة الثانية لمسار الأحياء في أولمبياد نسمو 2026، الفصل السادس. الإضافات من المراجع العامة (مثل Campbell Biology) مذكورة في مكانها.</footer>
+</div>
+
+<script>
+const PH=[
+{ar:"الإسفنجيات",en:"Porifera",gist:"حيوانات مائية جالسة، وأبسط الحيوانات: بلا أنسجة ولا أعضاء.",sym:"عديمة التناظر غالباً",lay:"لا أنسجة حقيقية",cav:"لا يوجد",dev:"—",seg:"لا",dig:"ترشيحية، والهضم داخل الخلايا",circ:"لا يوجد",exc:"انتشار، ويخرج الماء من الفتحة الزفيرية",resp:"انتشار",nerv:"لا يوجد جهاز عصبي",rep:"لاجنسي بالتبرعم والتجزؤ، وجنسي بالأمشاج",ex:"الإسفنج",sup:"شويكات أو ألياف أو كلاهما",oly:"الماء يدخل من الثقوب الجانبية الكثيرة ويخرج من الفتحة العلوية الكبيرة. والهضم داخل الخلايا فقط، فما تقدر تأكل إلا جزيئات صغيرة."},
+{ar:"اللاسعات",en:"Cnidaria",gist:"حيوانات مائية لها أنسجة، وتصطاد بخلايا لاسعة على اللوامس.",sym:"شعاعي",lay:"طبقتان",cav:"تجويف معوي وعائي (مو تجويف جسمي)",dev:"—",seg:"لا",dig:"اللوامس تشل الفريسة وتنقلها للفم، والهضم خارج الخلايا داخل التجويف",circ:"لا يوجد",exc:"من فتحة الفم (وظيفة مزدوجة)",resp:"انتشار",nerv:"شبكة عصبية بدون دماغ",rep:"لاجنسي بالتبرعم (الطور البوليبي)، وجنسي (الطور الميدوزي)",ex:"قنديل البحر، المرجان، شقائق النعمان، الهيدرا",sup:"هيكل هيدروستاتيكي",oly:"طوران: البوليب جالس ويتكاثر لاجنسياً، والميدوزا تسبح وتتكاثر جنسياً. والمرجان يعيش متكافلاً مع طحالب تسوي بناءً ضوئياً، وابيضاضه يعني فقد هذي الطحالب."},
+{ar:"الديدان المفلطحة",en:"Platyhelminthes",gist:"أول حيوانات بتناظر جانبي وثلاث طبقات ورأس.",sym:"جانبي",lay:"ثلاث",cav:"عديمة التجويف",dev:"أوليات الفم",seg:"لا",dig:"الحرة بالبلعوم، والمتطفلة بالممصات والخطاطيف. قناة بفتحة وحدة",circ:"لا يوجد، بالانتشار",exc:"الخلايا اللهبية",resp:"انتشار عبر الجسم المسطح",nerv:"حبلان عصبيان وعقد في الرأس، وبقع عينية",rep:"لاجنسي بالتجدد، وجنسي بتبادل الحيوانات المنوية (خنثى)",ex:"البلاناريا، الشستوسوما، الدودة الشريطية",sup:"—",oly:"شكلها المسطح مو صدفة: ما عندها جهاز تنفس ولا دوران، فكل خلية لازم تكون قريبة من السطح عشان يوصلها الأكسجين بالانتشار."},
+{ar:"الديدان الأسطوانية",en:"Nematoda",gist:"ديدان أسطوانية غير مقسمة، وأول من له قناة هضمية كاملة (فم وشرج).",sym:"جانبي",lay:"ثلاث",cav:"تجويف كاذب",dev:"أوليات الفم",seg:"لا",dig:"قناة هضمية كاملة وبسيطة",circ:"لا يوجد، بالانتشار",exc:"الخلايا اللهبية حسب الحقيبة",resp:"انتشار",nerv:"جهاز عصبي بسيط",rep:"الجنس منفصل (ذكر وأنثى)، والإخصاب داخلي",ex:"الإسكارس، الدبوسية، الفيلاريا، السوطية، الشعرية",sup:"هيكل هيدروستاتيكي وجليد (كيوتكل) تنسلخ منه",oly:"عضلاتها طولية فقط، فتتحرك بحركة سوطية تلتوي فيها يميناً ويساراً، وما تقدر تتمدد وتنكمش مثل دودة الأرض."},
+{ar:"الرخويات",en:"Mollusca",gist:"جسم طري بثلاثة أجزاء: قدم عضلية، وكتلة حشوية، وعباءة تفرز الصدفة.",sym:"جانبي",lay:"ثلاث",cav:"تجويف حقيقي",dev:"أوليات الفم",seg:"لا",dig:"فم فيه طاحنة (Radula) تشبه اللسان عليها أسنان، وجهاز هضمي معقد",circ:"مفتوح في البطيئة (الحلزون والمحار)، ومغلق في السريعة (الأخطبوط)",exc:"النفريديا",resp:"خياشيم في المائية، وبطانة تجويف العباءة في البرية",nerv:"عقد عصبية، ودماغ متطور في رأسيات القدم",rep:"جنسي: خارجي في المائية وداخلي في البرية",ex:"الحلزون، المحار، الأخطبوط، الحبار، النوتيلوس، الكيتون",sup:"صدفة من كربونات الكالسيوم",oly:"الأخطبوط والحبار تندفع بالسيفون: تحبس الماء ثم تدفعه بقوة. ومعها دوران مغلق وعيون ودماغ متطور، فهي أذكى اللافقاريات."},
+{ar:"الديدان الحلقية",en:"Annelida",gist:"جسم أسطواني مقسم لحلقات، وكل حلقة فيها تراكيب للحركة والهضم والإخراج.",sym:"جانبي",lay:"ثلاث",cav:"تجويف حقيقي",dev:"أوليات الفم",seg:"نعم",dig:"جهاز هضمي معقد فيه حوصلة للتخزين وقانصة للطحن",circ:"مغلق",exc:"النفريديا",resp:"انتشار عبر الجلد في البرية، وخياشيم في المائية",nerv:"جهاز عصبي يتركز في الحلقات الأمامية",rep:"لاجنسي بالتجدد، وجنسي بإخصاب من منطقة السرج (خنثى)",ex:"دودة الأرض، دودة الرمل، العلق الطبي",sup:"هيكل هيدروستاتيكي في كل حلقة",oly:"التجزؤ مع التجويف الحقيقي يخلي كل حلقة تنقبض لحالها: عضلات دائرية تطوّل الحلقة وطولية تقصّرها، فتزحف الدودة بموجات. ودودة الأرض جلدها لازم يبقى رطباً عشان التنفس."},
+{ar:"المفصليات",en:"Arthropoda",gist:"أكبر شعبة: هيكل خارجي من الكيتين وزوائد مفصلية وجسم مقسم.",sym:"جانبي",lay:"ثلاث",cav:"تجويف حقيقي (مختزل)",dev:"أوليات الفم",seg:"نعم",dig:"جهاز هضمي معقد، وأجزاء فم متنوعة",circ:"مفتوح",exc:"أنابيب ملبيجي",resp:"خياشيم، أو قصيبات هوائية، أو رئات كتابية",nerv:"دماغ وعيون مركبة وطبلة",rep:"جنسي بإخصاب داخلي",ex:"الحشرات، العناكب، القشريات",sup:"هيكل خارجي ينسلخ",oly:"الهيكل الخارجي ينفع على اليابسة لأنه يمنع فقد الماء، وهذا من أسباب نجاح الحشرات. وعيبه إن الحيوان يكون ضعيفاً بعد الانسلاخ مباشرة."},
+{ar:"شوكيات الجلد",en:"Echinodermata",gist:"حيوانات بحرية بأشواك وهيكل داخلي، وتتحرك بنظام من الأوعية المائية.",sym:"البالغ شعاعي، واليرقة جانبية",lay:"ثلاث",cav:"تجويف حقيقي",dev:"ثانويات الفم",seg:"لا",dig:"جهاز هضمي، والتغذية بطرق متنوعة",circ:"النظام الوعائي المائي",exc:"انتشار عبر الأقدام الأنبوبية",resp:"الأقدام الأنبوبية",nerv:"جهاز عصبي بدون دماغ",rep:"لاجنسي بالتجدد، وجنسي بإخصاب خارجي",ex:"نجم البحر، قنفذ البحر، خيار البحر",sup:"هيكل داخلي من صفائح كلسية",oly:"النظام الوعائي المائي يبدأ بالمصفاة وينتهي بالأقدام الأنبوبية، ويشتغل بضغط الماء في الحركة والتنفس والإمساك بالفريسة. ونجم البحر يجدد ذراعه المقطوعة."}
+];
+const row=(k,v)=>'<dt>'+k+'</dt><dd>'+v+'</dd>';
+document.getElementById('phylaGrid').innerHTML=PH.map(p=>
+'<article class="card ph"><div class="hd"><h3>'+p.ar+'</h3><span class="en">'+p.en+'</span></div>'+
+'<p class="gist">'+p.gist+'</p>'+
+'<div class="chips"><span class="chip">'+p.sym+'</span><span class="chip">'+p.cav+'</span>'+(p.dev!=='—'?'<span class="chip">'+p.dev+'</span>':'')+'</div>'+
+'<dl>'+row('التغذية والهضم',p.dig)+row('الدوران',p.circ)+row('التنفس',p.resp)+row('الإخراج',p.exc)+row('الدعامة',p.sup)+row('الإحساس',p.nerv)+row('التكاثر',p.rep)+row('أمثلة',p.ex)+'</dl>'+
+'<div class="oly"><b class="k">معلومة للأولمبياد</b>'+p.oly+'</div></article>').join('');
+document.getElementById('invTable').innerHTML='<thead><tr><th>الشعبة</th><th>التناظر</th><th>الطبقات</th><th>التجويف</th><th>الفم</th><th>التجزؤ</th><th>الدوران</th><th>الإخراج</th></tr></thead><tbody>'+
+PH.map(p=>'<tr><td>'+p.ar+'</td><td>'+p.sym+'</td><td>'+p.lay+'</td><td>'+p.cav+'</td><td>'+p.dev+'</td><td>'+p.seg+'</td><td>'+p.circ+'</td><td>'+p.exc+'</td></tr>').join('')+'</tbody>';
+
+const VT=[
+{ar:"الأسماك اللافكية",en:"Agnatha",pts:["بلا فكوك ولا قشور ولا زعانف مزدوجة.","هيكل غضروفي، والحبل الظهري يبقى طول حياتها.","تتنفس بالخياشيم.","مثال: الجلكي والجريث."]},
+{ar:"الأسماك الغضروفية",en:"Chondrichthyes",pts:["هيكل غضروفي مرن.","جلد قاسٍ بقشور صفائحية تشبه الأسنان.","بلا مثانة هوائية، فتسبح باستمرار.","الإخصاب داخلي في أغلبها.","مثال: القرش، الورنك، الراي."]},
+{ar:"الأسماك العظمية",en:"Osteichthyes",pts:["هيكل عظمي، وقشور دائرية أو مشطية.","غطاء للخياشيم يخليها تتنفس وهي واقفة.","مثانة هوائية لتنظيم الطفو.","الخط الجانبي يحس باهتزازات الماء.","قلب بحجرتين: أذين وبطين.","مثال: التونة، السلمون، البلطي."]},
+{ar:"البرمائيات",en:"Amphibia",pts:["تبدأ حياتها في الماء (أبو ذنيبة بخياشيم) ثم تعيش على اليابسة.","البالغ يتنفس بالرئتين والجلد الرطب وبطانة الفم.","قلب بثلاث حجرات، ودوران مزدوج.","بيض هلامي بلا قشرة، والإخصاب خارجي.","متغيرة درجة الحرارة.","مثال: الضفدع، السلمندر."]},
+{ar:"الزواحف",en:"Reptilia",pts:["جلد جاف حرشفي يمنع فقد الماء، وتغيّره بعضها دورياً.","بيضة رهلية بقشرة جلدية.","تتنفس بالرئتين.","قلب بثلاث حجرات، والتماسيح أربع.","تخرج حمض البوليك شبه الصلب.","الأفاعي تشم بعضو جاكبسون.","مثال: السحلية، الأفعى، السلحفاة، التمساح."]},
+{ar:"الطيور",en:"Aves",pts:["ريش من الكيراتين، ومنقار بلا أسنان.","عظام خفيفة مجوفة، وعظم قص كبير.","أكياس هوائية وهواء يمر باتجاه واحد.","قلب بأربع حجرات، وثابتة الحرارة.","حوصلة وقانصة، وبلا مثانة بولية.","أكبرها النعامة.","مثال: الصقر، الحمام، البطريق."]},
+{ar:"الثدييات",en:"Mammalia",pts:["شعر وغدد لبنية.","حجاب حاجز يفصل الصدر عن البطن.","قلب بأربع حجرات، وثابتة الحرارة.","قشرة مخية كثيرة الانثناءات تزيد مساحة السطح.","آكلات الأعشاب قناتها الهضمية أطول وأعورها أكبر، لأن الألياف أصعب هضماً.","الكلى تتحكم بكمية الماء، خصوصاً في حيوانات الصحراء.","مثال: المها العربي، الخفاش، الحوت."]}
+];
+document.getElementById('vertGrid').innerHTML=VT.map(v=>'<article class="card ph"><div class="hd"><h3>'+v.ar+'</h3><span class="en">'+v.en+'</span></div><ul>'+v.pts.map(x=>'<li>'+x+'</li>').join('')+'</ul></article>').join('');
+
+const QZ=[
+{c:"تناظر شعاعي، طبقتان جنينيتان، خلايا لاسعة، وفتحة وحدة للهضم.",a:"اللاسعات",o:["الإسفنجيات","اللاسعات","شوكيات الجلد","الديدان المفلطحة"],w:"شعاعي مع طبقتين وخلايا لاسعة. شوكيات الجلد شعاعية بس ثلاثية الطبقات ولها جهاز هضمي."},
+{c:"تناظر جانبي، ثلاث طبقات، تجويف كاذب، قناة هضمية كاملة، وجسم غير مقسم.",a:"الديدان الأسطوانية",o:["الديدان الحلقية","الديدان المفلطحة","الديدان الأسطوانية","الرخويات"],w:"التجويف الكاذب هو المفتاح."},
+{c:"تجويف حقيقي، جسم طري، قدم عضلية، عباءة، وطاحنة في الفم.",a:"الرخويات",o:["المفصليات","الرخويات","شوكيات الجلد","الديدان الحلقية"],w:"القدم والعباءة والطاحنة ثلاثي يميز الرخويات."},
+{c:"جسم مقسم لحلقات، تجويف حقيقي، دوران مغلق، وإخراج بالنفريديا.",a:"الديدان الحلقية",o:["الديدان الحلقية","المفصليات","الديدان الأسطوانية","الحبليات"],w:"مجزأة مع دوران مغلق. المفصليات مجزأة لكن دورانها مفتوح."},
+{c:"هيكل خارجي من الكيتين، زوائد مفصلية، دوران مفتوح، وأنابيب ملبيجي.",a:"المفصليات",o:["الرخويات","شوكيات الجلد","المفصليات","الديدان الحلقية"],w:"الكيتين والزوائد المفصلية وأنابيب ملبيجي."},
+{c:"بحري، ثانوي الفم، هيكل داخلي كلسي، أقدام أنبوبية، واليرقة جانبية التناظر.",a:"شوكيات الجلد",o:["اللاسعات","الحبليات","الرخويات","شوكيات الجلد"],w:"الأقدام الأنبوبية والنظام الوعائي المائي ما توجد إلا فيها."},
+{c:"بلا أنسجة حقيقية، ثقوب كثيرة، تغذية ترشيحية، والهضم داخل الخلايا.",a:"الإسفنجيات",o:["الإسفنجيات","اللاسعات","الديدان المفلطحة","الكيسيات"],w:"الوحيدة بلا أنسجة."},
+{c:"تناظر جانبي، ثلاث طبقات، بلا تجويف جسمي، وإخراج بالخلايا اللهبية.",a:"الديدان المفلطحة",o:["الديدان الأسطوانية","الديدان المفلطحة","الديدان الحلقية","اللاسعات"],w:"عديمة التجويف مع الخلايا اللهبية."}
+];
+let qi=0;
+const clue=document.getElementById('qzClue'),opts=document.getElementById('qzOpts'),fb=document.getElementById('qzFb'),cnt=document.getElementById('qzCount');
+function showQ(){const q=QZ[qi];cnt.textContent='الحيوان '+(qi+1)+' من '+QZ.length;clue.textContent=q.c;fb.textContent='';opts.innerHTML='';
+ q.o.forEach(o=>{const b=document.createElement('button');b.type='button';b.textContent=o;
+  b.onclick=()=>{[...opts.children].forEach(x=>{x.disabled=true;if(x.textContent===q.a)x.classList.add('right');});
+   if(o===q.a){fb.textContent='صح. '+q.w;}else{b.classList.add('wrong');fb.textContent='الإجابة: '+q.a+'. '+q.w;}};
+  opts.appendChild(b);});}
+document.getElementById('qzNext').onclick=()=>{qi=(qi+1)%QZ.length;showQ();};
+showQ();
+</script>
+</body>
+</html>
