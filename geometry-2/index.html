@@ -1,0 +1,1016 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Geometry.OS 2 — حلول اختبار الفصل 3</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#04060c;--panel:rgba(11,17,32,.74);--line:rgba(56,189,248,.16);--line2:rgba(56,189,248,.34);
+  --cyan:#22d3ee;--blue:#3b82f6;--violet:#a78bfa;--pink:#f472b6;--green:#34d399;--amber:#fbbf24;--red:#fb7185;
+  --text:#e7eefb;--muted:#8796b0;
+  --mono:'JetBrains Mono','IBM Plex Sans Arabic',ui-monospace,Menlo,monospace;--sans:'IBM Plex Sans Arabic',system-ui,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{
+  background:
+    radial-gradient(1100px 600px at 85% -10%,rgba(59,130,246,.20),transparent 60%),
+    radial-gradient(900px 520px at -5% 110%,rgba(167,139,250,.16),transparent 60%),
+    var(--bg);
+  color:var(--text);font-family:var(--sans);overflow:hidden;-webkit-font-smoothing:antialiased;
+}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
+  background-image:linear-gradient(rgba(56,189,248,.055) 1px,transparent 1px),linear-gradient(90deg,rgba(56,189,248,.055) 1px,transparent 1px);
+  background-size:44px 44px;-webkit-mask-image:radial-gradient(ellipse at center,#000 25%,transparent 75%);mask-image:radial-gradient(ellipse at center,#000 25%,transparent 75%)}
+#bg{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.6}
+button{font:inherit}
+
+/* ---------- top / bottom bars ---------- */
+.top{position:fixed;top:0;left:0;right:0;height:58px;display:flex;align-items:center;gap:16px;padding:0 clamp(12px,3vw,32px);
+  background:rgba(4,6,12,.6);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line);z-index:20}
+.brand{font-family:var(--mono);font-weight:700;letter-spacing:.18em;font-size:13px;color:var(--cyan);display:flex;align-items:center;gap:10px;direction:ltr;white-space:nowrap}
+.brand svg{width:22px;height:22px;filter:drop-shadow(0 0 6px rgba(34,211,238,.7))}
+.ttl{flex:1;font-size:14px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ttl b{color:var(--text);font-weight:600}
+.ctrls{display:flex;gap:8px}
+.btn{font-family:var(--mono);font-size:12px;color:var(--text);background:rgba(255,255,255,.04);border:1px solid var(--line2);border-radius:10px;padding:8px 12px;cursor:pointer;transition:.2s;white-space:nowrap}
+.btn:hover{border-color:var(--cyan);box-shadow:0 0 0 3px rgba(34,211,238,.12);color:#fff}
+.btn.on{background:rgba(34,211,238,.14);border-color:var(--cyan);color:var(--cyan)}
+.btn:disabled{opacity:.35;pointer-events:none}
+.bottom{position:fixed;bottom:0;left:0;right:0;height:66px;display:flex;align-items:center;gap:14px;padding:0 clamp(12px,3vw,32px);
+  background:rgba(4,6,12,.6);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line);z-index:20}
+.prog{position:absolute;top:-1px;right:0;height:2px;width:0;background:linear-gradient(270deg,var(--cyan),var(--violet));box-shadow:0 0 12px var(--cyan);transition:width .5s}
+.count{font-family:var(--mono);font-size:13px;color:var(--cyan);direction:ltr;min-width:70px;text-align:center}
+.hint{flex:1;text-align:center;color:var(--muted);font-size:12.5px}
+kbd{font-family:var(--mono);font-size:11px;border:1px solid var(--line2);border-bottom-width:2px;border-radius:6px;padding:1px 7px;margin:0 2px;color:#dbeafe;background:rgba(255,255,255,.04)}
+@media(max-width:700px){.hint,.brand span,#autoBtn .lbl{display:none}}
+
+/* ---------- slides ---------- */
+.deck{position:fixed;top:58px;bottom:66px;left:0;right:0;z-index:5}
+.slide{position:absolute;inset:0;overflow-y:auto;padding:26px clamp(14px,4vw,56px) 44px;opacity:0;visibility:hidden;transform:translateX(-36px) scale(.985);
+  transition:opacity .45s,transform .6s cubic-bezier(.2,.8,.2,1),visibility 0s .6s}
+.slide.back{transform:translateX(36px) scale(.985)}
+.slide.active{opacity:1;visibility:visible;transform:none;transition:opacity .5s,transform .6s cubic-bezier(.2,.8,.2,1)}
+.wrap{max-width:1280px;margin:0 auto}
+.shead{margin-bottom:20px}
+.kicker{font-family:var(--mono);font-size:12px;letter-spacing:.22em;color:var(--cyan);direction:ltr;text-align:right}
+h2{font-size:clamp(24px,3.2vw,38px);font-weight:700;margin:6px 0 12px;letter-spacing:-.01em}
+.concept{display:inline-flex;align-items:center;gap:10px;font-size:14px;color:#d8e4f8;background:rgba(167,139,250,.08);border:1px solid rgba(167,139,250,.28);padding:7px 15px;border-radius:999px;line-height:1.7}
+.concept .d{width:7px;height:7px;border-radius:50%;background:var(--violet);box-shadow:0 0 10px var(--violet);flex:none}
+.grid2{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:22px;align-items:start}
+@media(max-width:940px){.grid2{grid-template-columns:1fr}}
+.stack{display:grid;gap:22px}
+
+.panel{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:18px;
+  box-shadow:0 30px 80px -30px rgba(0,0,0,.75),inset 0 1px 0 rgba(255,255,255,.04);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.panel::before,.panel::after{content:"";position:absolute;width:20px;height:20px;border:2px solid var(--cyan);opacity:.75;pointer-events:none}
+.panel::before{top:-1px;right:-1px;border-left:0;border-bottom:0;border-top-right-radius:18px}
+.panel::after{bottom:-1px;left:-1px;border-right:0;border-top:0;border-bottom-left-radius:18px}
+.phead{display:flex;align-items:center;gap:8px;padding:11px 16px;border-bottom:1px solid var(--line);font-family:var(--mono);font-size:12px;color:var(--muted);direction:ltr}
+.phead i{width:10px;height:10px;border-radius:50%;flex:none}
+.phead i:nth-child(1){background:#fb7185}.phead i:nth-child(2){background:#fbbf24}.phead i:nth-child(3){background:#34d399}
+.phead .sp{flex:1}
+.phead .btn{padding:5px 10px;font-size:11px}
+.pbody{padding:14px 16px}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:560px){.duo{grid-template-columns:1fr}}
+.cap{font-family:var(--mono);font-size:12px;color:var(--muted);text-align:center;margin-top:4px}
+.cap b{color:var(--cyan)}
+
+/* ---------- svg figures ---------- */
+svg.fig{width:100%;height:auto;display:block;direction:ltr;overflow:visible}
+.seg{stroke:#dbe7ff;stroke-width:2.4;fill:none;stroke-linecap:round;stroke-dasharray:1;transition:stroke .25s,stroke-width .25s}
+.slide.active .seg,.slide.active .drawp{animation:draw 1.1s cubic-bezier(.6,.1,.2,1) both;animation-delay:var(--d,0s)}
+@keyframes draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+.tick{stroke:var(--pink);stroke-width:2.2;stroke-linecap:round;transition:.25s}
+.par{stroke:var(--violet);stroke-width:2.2;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.rt{stroke:var(--green);stroke-width:1.8;fill:rgba(52,211,153,.08);transition:.25s}
+.arc{stroke:var(--amber);stroke-width:1.7;fill:none;transition:.25s}
+.arc.p{stroke:var(--pink)}
+.alabel{fill:var(--amber);font:600 13px var(--mono);text-anchor:middle;dominant-baseline:middle;transition:.25s}
+.alabel.num{fill:var(--cyan);font-size:17px;font-weight:700}
+.vlabel.vsmall{font-size:12.5px;font-weight:600}
+.vlabel{fill:#fff;font:700 15px var(--mono);text-anchor:middle;dominant-baseline:middle}
+.slabel{fill:#c3d4ee;font:600 13px var(--mono);dominant-baseline:middle;transition:.25s}
+.vdot{fill:var(--cyan)}
+.poly{fill:transparent;transition:fill .3s}
+.poly.hl,.poly.pin{fill:rgba(34,211,238,.17)}
+.poly.alt.hl,.poly.alt.pin{fill:rgba(167,139,250,.22)}
+.halo{fill:rgba(34,211,238,0);transition:.3s}
+.halo.hl,.halo.pin{fill:rgba(34,211,238,.28)}
+.seg.hl,.seg.pin{stroke:var(--cyan);stroke-width:4.5;filter:drop-shadow(0 0 6px rgba(34,211,238,.9))}
+.tick.hl,.tick.pin,.rt.hl,.rt.pin{stroke:var(--cyan)}
+.arc.hl,.arc.pin{stroke:var(--cyan);stroke-width:3;filter:drop-shadow(0 0 4px var(--cyan))}
+.alabel.hl,.alabel.pin,.slabel.hl,.slabel.pin{fill:var(--cyan)}
+
+/* ---------- solver steps ---------- */
+.steps{padding:6px 0}
+.step{position:relative;padding:13px 18px 13px 16px;border-inline-start:2px solid transparent;opacity:0;transform:translateY(10px);
+  transition:opacity .45s,transform .45s,border-color .3s,background .3s}
+.step.on{opacity:1;transform:none;border-inline-start-color:rgba(34,211,238,.45)}
+.step + .step{border-top:1px dashed rgba(148,163,184,.13)}
+[data-hl]{cursor:pointer}
+.step[data-hl]:hover,.step.pinned{background:rgba(34,211,238,.06);border-inline-start-color:var(--cyan)}
+.sn{font-family:var(--mono);font-size:12px;color:var(--cyan);letter-spacing:.08em;margin-bottom:6px;direction:ltr;text-align:right}
+.step p{font-size:15.5px;line-height:1.95;color:#d6e2f5}
+.eq{display:inline-block;direction:ltr;unicode-bidi:isolate;font-family:var(--mono);font-size:14.5px;color:#d9f6ff;background:rgba(34,211,238,.07);
+  border:1px solid rgba(34,211,238,.2);border-radius:10px;padding:7px 12px;margin:6px 0 2px;max-width:100%;overflow-x:auto;white-space:nowrap;vertical-align:middle}
+.eqs{display:flex;flex-direction:column;align-items:flex-start;gap:2px}
+bdi.al{direction:ltr;unicode-bidi:isolate}
+.alabel.ghost{opacity:0}.alabel.ghost.hl,.alabel.ghost.pin{opacity:1}
+.m{direction:ltr;unicode-bidi:isolate;font-family:var(--mono);color:#e0f2fe;white-space:nowrap}
+.ov{text-decoration:overline;text-decoration-thickness:1.5px}
+.res{margin-top:8px;font-size:14px;color:var(--muted)}
+.ans{display:inline-flex;align-items:center;gap:6px;padding:4px 14px;border-radius:999px;background:linear-gradient(135deg,var(--cyan),var(--violet));
+  color:#050a14;font-weight:700;font-size:15px;box-shadow:0 0 24px -4px rgba(34,211,238,.6)}
+.ans .m{color:inherit}
+.ans.no{background:linear-gradient(135deg,#fb7185,#f59e0b);box-shadow:0 0 24px -4px rgba(251,113,133,.6)}
+.note{font-size:13px;color:var(--muted);line-height:1.8;margin-top:6px}
+.pairs{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.pair{border:1px solid var(--line2);background:rgba(255,255,255,.03);border-radius:10px;padding:6px 12px;transition:.2s}
+.pair:hover,.pair.pinned{border-color:var(--cyan);background:rgba(34,211,238,.1);box-shadow:0 0 0 3px rgba(34,211,238,.1)}
+.tip{font-family:var(--mono);font-size:11.5px;color:var(--muted);padding:0 16px 14px;text-align:center}
+
+/* tabs + readout */
+.tabs{display:flex;gap:8px;flex-wrap:wrap;padding:4px 16px 12px;justify-content:center}
+.tab{font-family:var(--mono);font-size:13px;color:var(--text);background:rgba(255,255,255,.04);border:1px solid var(--line2);border-radius:10px;padding:7px 14px;cursor:pointer;transition:.2s}
+.tab:hover,.tab.pinned,.tab.on{border-color:var(--cyan);color:var(--cyan);background:rgba(34,211,238,.1)}
+.readout{margin:0 16px 16px;min-height:46px;border:1px dashed var(--line2);border-radius:12px;padding:10px 14px;font-size:14.5px;color:var(--muted);display:flex;align-items:center;justify-content:center;gap:10px;text-align:center;flex-wrap:wrap}
+
+/* proof table */
+.phdr,.prow{display:grid;grid-template-columns:30px minmax(0,1.1fr) minmax(0,1fr);gap:12px;align-items:center}
+.phdr{padding:10px 18px 10px 16px;font-family:var(--mono);font-size:12px;color:var(--muted);border-bottom:1px solid var(--line)}
+.prow .k{font-family:var(--mono);color:var(--cyan);font-size:13px}
+.prow .st{font-size:15px}
+.prow .why{color:#a9b9d3;font-size:14px;line-height:1.7}
+
+/* labs */
+.lab{margin:4px 16px 16px;border:1px solid var(--line);border-radius:14px;padding:14px;background:rgba(2,6,16,.55);transition:.3s}
+.lab.solved{border-color:rgba(52,211,153,.55);box-shadow:0 0 30px -10px rgba(52,211,153,.6)}
+.lh{display:flex;justify-content:space-between;align-items:center;gap:10px;font-family:var(--mono);font-size:12px;color:var(--muted);margin-bottom:8px;direction:ltr}
+.xval{font-size:18px;color:#fff}
+.lab input[type=range]{width:100%;accent-color:var(--cyan);direction:ltr;margin:4px 0 8px}
+.lrow{display:grid;grid-template-columns:52px 104px 1fr 56px;gap:10px;align-items:center;font-family:var(--mono);font-size:12.5px;direction:ltr;margin:6px 0;color:#cbd5e1}
+.lrow .v{text-align:right;color:#fff}
+.bar{height:8px;border-radius:99px;background:rgba(148,163,184,.13);overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--blue),var(--cyan));border-radius:99px;transition:width .25s}
+.lab.solved .bar i{background:linear-gradient(90deg,var(--green),#a7f3d0)}
+.lstat{font-size:13.5px;margin-top:8px;color:var(--muted);text-align:center}
+.lab.solved .lstat{color:var(--green)}
+
+/* coordinate plane */
+.gridl{stroke:rgba(148,163,184,.12);stroke-width:1}
+.axis{stroke:rgba(226,232,240,.55);stroke-width:1.4}
+.tnum{fill:#64748b;font:10.5px var(--mono);text-anchor:middle;dominant-baseline:middle}
+.tri1{fill:rgba(34,211,238,.13);stroke:var(--cyan);stroke-width:2.4;stroke-linejoin:round;stroke-dasharray:1}
+.tri2{fill:rgba(167,139,250,.14);stroke:var(--violet);stroke-width:2.4;stroke-linejoin:round;stroke-dasharray:1}
+.p1{fill:var(--cyan)}.p2{fill:var(--violet)}
+.ptl{font:700 14px var(--mono);text-anchor:middle;dominant-baseline:middle}
+.chk{font-family:var(--mono);font-size:12px;padding:3px 10px;border-radius:999px;display:inline-block;margin-top:4px}
+.chk.ok{color:var(--green);background:rgba(52,211,153,.12)}
+.chk.bad{color:var(--red);background:rgba(251,113,133,.13)}
+.code{font-family:var(--mono);font-size:12.5px;direction:ltr;text-align:left;padding:14px 16px;line-height:1.85;color:#cbd5e1;overflow-x:auto;white-space:pre}
+.code .c{color:#5f7190}.code .k{color:#c084fc}.code .f{color:#22d3ee}.code .s{color:#34d399}.code .n{color:#fbbf24}
+
+/* cover */
+.cover-grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:44px;align-items:center;min-height:100%;max-width:1220px;margin:0 auto}
+@media(max-width:940px){.cover-grid{grid-template-columns:1fr;gap:26px}}
+.badge{font-family:var(--mono);font-size:12px;letter-spacing:.3em;color:var(--cyan);border:1px solid var(--line2);display:inline-block;padding:6px 14px;border-radius:999px;direction:ltr;background:rgba(34,211,238,.06)}
+h1{font-size:clamp(38px,6vw,76px);line-height:1.15;font-weight:700;margin:18px 0 12px}
+.grad{background:linear-gradient(120deg,#67e8f9,#818cf8 50%,#f0abfc);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{color:#b8c7de;font-size:17px;line-height:1.9;max-width:600px}
+.meta{display:flex;gap:12px;flex-wrap:wrap;margin:24px 0}
+.meta div{border:1px solid var(--line);background:var(--panel);border-radius:14px;padding:10px 18px}
+.meta small{display:block;color:var(--muted);font-size:12px}
+.meta b{font-size:16px}
+.cta{font-size:16px;font-weight:700;color:#04101a;background:linear-gradient(135deg,var(--cyan),var(--violet));border:0;border-radius:14px;padding:13px 26px;cursor:pointer;box-shadow:0 10px 40px -10px rgba(34,211,238,.8);transition:.2s}
+.cta:hover{transform:translateY(-2px);box-shadow:0 16px 50px -10px rgba(34,211,238,.9)}
+.keys{margin-top:16px;color:var(--muted);font-size:13px;line-height:2}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:18px}
+.chip{direction:ltr;font-family:var(--mono);font-size:12px;padding:6px 11px;border-radius:9px;border:1px solid var(--line);cursor:pointer;color:#cbd5e1;background:rgba(255,255,255,.02);transition:.2s}
+.chip:hover{border-color:var(--cyan);color:var(--cyan)}
+.term .step.bl{padding:5px 18px;border:0;font-family:var(--mono);font-size:13.5px;color:#cbd5e1}
+.term .cmd{direction:ltr;text-align:left;color:#e2e8f0}
+.term .cmd .pr{color:var(--green)}
+.term .ok{color:#a7f3d0}
+.cursor{animation:blink 1s steps(1) infinite;color:var(--cyan)}
+@keyframes blink{50%{opacity:0}}
+.holo{width:190px;margin:8px auto 18px;display:block;overflow:visible}
+.holo polygon,.holo circle{fill:none;stroke-width:1.3}
+.holo .r1{transform-origin:100px 108px;animation:spin 16s linear infinite;stroke:var(--cyan)}
+.holo .r2{transform-origin:100px 108px;animation:spin 11s linear infinite reverse;stroke:var(--violet)}
+.holo .r3{transform-origin:100px 108px;animation:spin 30s linear infinite;stroke:rgba(244,114,182,.7);stroke-dasharray:3 7}
+.holo g{filter:drop-shadow(0 0 6px rgba(34,211,238,.6))}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* dashboard */
+.dash{display:grid;grid-template-columns:repeat(auto-fill,minmax(176px,1fr));gap:12px}
+.dash .step{padding:14px 16px;border:1px solid var(--line);border-radius:14px;background:var(--panel);cursor:pointer;overflow:hidden}
+.dash .step.on{border-color:var(--line)}
+.dash .step:hover{border-color:var(--cyan);transform:translateY(-2px)}
+.dash .step + .step{border-top:1px solid var(--line)}
+.dash .q{font-family:var(--mono);font-size:11px;color:var(--muted);letter-spacing:.12em;display:flex;justify-content:space-between;align-items:center;direction:ltr}
+.dash .q i{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 8px var(--green)}
+.dash .a{font-size:17px;font-weight:700;margin-top:8px;line-height:1.5}
+.dash .t{font-size:12.5px;color:var(--muted);margin-top:2px}
+.stackchips{display:flex;flex-wrap:wrap;gap:8px;padding:16px}
+.sc{font-family:var(--mono);font-size:12.5px;border:1px solid var(--line2);border-radius:10px;padding:7px 12px;background:rgba(34,211,238,.05)}
+.sc b{color:var(--cyan)}
+
+.quad{display:grid;grid-template-columns:1fr 1fr;gap:6px 12px}
+.choices{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;padding:0 16px 12px}
+.choice{border:1px solid var(--line2);border-radius:12px;padding:10px;cursor:pointer;display:flex;gap:10px;justify-content:center;align-items:center;font-size:17px;transition:.2s;background:rgba(255,255,255,.03)}
+.choice b{color:var(--cyan);font-family:var(--mono)}
+.choice:hover{border-color:var(--cyan)}
+.choice.right{border-color:var(--green);background:rgba(52,211,153,.14);box-shadow:0 0 22px -6px var(--green)}
+.choice.right b{color:var(--green)}
+.choice.wrong{border-color:var(--red);background:rgba(251,113,133,.1)}
+.arrowh{stroke:#dbe7ff;stroke-width:2.4;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.rt.ghost{opacity:0}.rt.ghost.hl,.rt.ghost.pin{opacity:1}
+/* menu */
+.menu{position:fixed;inset:0;z-index:40;background:rgba(3,5,10,.86);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);display:none;padding:84px clamp(16px,5vw,80px) 40px;overflow:auto}
+.menu.open{display:block}
+.menu h3{font-family:var(--mono);color:var(--cyan);letter-spacing:.2em;font-size:13px;margin:0 auto 18px;max-width:1100px;direction:ltr;text-align:right}
+.mgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px;max-width:1100px;margin:0 auto}
+.mitem{display:flex;gap:14px;align-items:center;text-align:right;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 16px;cursor:pointer;color:var(--text);transition:.2s}
+.mitem:hover,.mitem.cur{border-color:var(--cyan);box-shadow:0 0 0 3px rgba(34,211,238,.1)}
+.mitem .n{font-family:var(--mono);color:var(--cyan);font-size:20px;font-weight:700}
+@media (prefers-reduced-motion: reduce){*{animation-duration:.01s!important;transition-duration:.01s!important}}
+</style>
+</head>
+<body>
+<canvas id="bg"></canvas>
+
+<header class="top">
+  <div class="brand"><svg viewBox="0 0 24 24" fill="none" stroke="#22d3ee" stroke-width="1.6"><polygon points="12,2 22,20 2,20"/><circle cx="12" cy="14" r="3.2"/></svg><span>GEOMETRY.OS</span></div>
+  <div class="ttl" id="ttl"></div>
+  <div class="ctrls">
+    <button class="btn on" id="autoBtn" title="تشغيل الحلول تلقائيًا">▶ <span class="lbl">تلقائي</span></button>
+    <button class="btn" id="menuBtn" title="فهرس الشرائح (M)">☰</button>
+    <button class="btn" id="fsBtn" title="ملء الشاشة (F)">⛶</button>
+  </div>
+</header>
+
+<main class="deck" id="deck">
+
+<!-- ===================== 0 · COVER ===================== -->
+<section class="slide" data-title="الغلاف">
+  <div class="cover-grid">
+    <div>
+      <div class="badge">MATH × TECH · v2.0</div>
+      <h1>حلول اختبار<br><span class="grad">الفصل 3</span></h1>
+      <p class="sub">تصنيف المثلثات، قياس الزوايا، المثلثات المتطابقة، نظريات التطابق، والبرهان التسلسلي والإحداثي — محلولة خطوة بخطوة بأسلوب تقني تفاعلي.</p>
+      <div class="meta">
+        <div><small>إعداد</small><b>عمار علي القحطاني</b></div>
+        <div><small>نوع العمل</small><b>المهمة الأدائية 2</b></div>
+        <div><small>المادة</small><b>الرياضيات</b></div>
+        <div><small>عدد المسائل</small><b>18 مسألة</b></div>
+      </div>
+      <button class="cta" data-go="1">ابدأ العرض ←</button>
+      <div class="keys"><kbd>←</kbd><kbd>→</kbd> للتنقل · <kbd>Space</kbd> الخطوة التالية · <kbd>F</kbd> ملء الشاشة · <kbd>M</kbd> الفهرس</div>
+      <div class="chips">
+        <span class="chip" data-go="1">01–03</span><span class="chip" data-go="2">04–06</span><span class="chip" data-go="3">07–08</span>
+        <span class="chip" data-go="4">09</span><span class="chip" data-go="5">10</span><span class="chip" data-go="6">11</span>
+        <span class="chip" data-go="7">12–15</span><span class="chip" data-go="8">16–17</span><span class="chip" data-go="9">18</span>
+      </div>
+    </div>
+    <div class="panel term">
+      <div class="phead"><i></i><i></i><i></i><span class="sp"></span><span>~/math/chapter-3 — zsh</span></div>
+      <svg class="holo" viewBox="0 0 200 200">
+        <g><circle class="r3" cx="100" cy="108" r="78"/><polygon class="r1" points="100,30 167.5,147 32.5,147"/><polygon class="r2" points="100,60 141.5,132 58.5,132"/></g>
+      </svg>
+      <div class="steps" style="padding-bottom:16px">
+        <div class="step bl cmd"><span class="pr">$</span> geometry --load chapter-3</div>
+        <div class="step bl ok">✓ تصنيف المثلثات حسب الزوايا</div>
+        <div class="step bl ok">✓ مسلّمات التطابق SSS · SAS · ASA · AAS</div>
+        <div class="step bl ok">✓ المثلث المتطابق الضلعين والمتطابق الأضلاع</div>
+        <div class="step bl ok">✓ البرهان الإحداثي وميل المستقيم</div>
+        <div class="step bl cmd"><span class="pr">$</span> solve --test <span class="cursor">▋</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== 1 · 1–3 ===================== -->
+<section class="slide" data-title="تصنيف المثلثات · 1–3">
+ <div class="wrap">
+  <div class="shead">
+    <div class="kicker">// PROBLEMS 01 → 03</div>
+    <h2>صنّف كل مثلث حسب زواياه</h2>
+    <div class="concept"><span class="d"></span>المثلث المتطابق الأضلاع يكون متطابق الزوايا، وكل زاوية فيه <span class="m">60°</span></div>
+  </div>
+  <div class="grid2">
+    <div class="panel">
+      <div class="phead"><i></i><i></i><i></i><span class="sp"></span><span>render://figure_01-03.svg</span></div>
+      <div class="pbody"><svg class="fig" id="g1" viewBox="0 0 440 270"></svg></div>
+      <div class="tabs">
+        <button class="tab" data-hl="g1:pABD aA aB1 aD1" data-say="△ABD: أضلاعه متطابقة ⇐ <span class='ans'>متطابق الزوايا</span>">△ABD</button>
+        <button class="tab" data-hl="g1:pABC aA aC" data-say="△ABC: فيه زاوية 90° ⇐ <span class='ans'>قائم الزاوية</span>">△ABC</button>
+        <button class="tab" data-hl="g1:pBDC aD2 aB2 aC" data-say="△BDC: فيه زاوية 120° ⇐ <span class='ans'>منفرج الزاوية</span>">△BDC</button>
+      </div>
+      <div class="readout">اضغط على مثلث لإبرازه في الشكل</div>
+    </div>
+    <div class="panel term">
+      <div class="phead"><i></i><i></i><i></i><span class="sp"></span><span>solver.run(01..03)</span><button class="btn run">▶ تشغيل</button></div>
+      <div class="steps">
+        <div class="step" data-hl="g1:pABD AB BD AD aA aB1 aD1">
+          <div class="sn">01 › △ABD</div>
+          <p>العلامات تدل على أن <span class="m"><span class="ov">AB</span> ≅ <span class="ov">BD</span> ≅ <span class="ov">AD</span></span>، إذن المثلث متطابق الأضلاع، وبالتالي زواياه متطابقة:</p>
+          <span class="eq">∠A = ∠ABD = ∠ADB = 180° ÷ 3 = 60°</span>
+          <div class="res">التصنيف: <span class="ans">متطابق الزوايا</span></div>
+        </div>
+        <div class="step" data-hl="g1:pABC rB">
+          <div class="sn">02 › △ABC</div>
+          <p>الزاوية <span class="m">∠ABC</span> عليها علامة الزاوية القائمة:</p>
+          <span class="eq">∠ABC = 90°</span>
+          <div class="res">التصنيف: <span class="ans">قائم الزاوية</span></div>
+        </div>
+        <div class="step" data-hl="g1:pBDC aD1 aD2">
+          <div class="sn">03 › △BDC</div>
+          <p>الزاويتان <span class="m">∠ADB</span> و <span class="m">∠BDC</span> متجاورتان على مستقيم واحد:</p>
+          <span class="eq">∠BDC = 180° − 60° = 120°</span>
+          <p>فيه زاوية أكبر من <span class="m">90°</span></p>
+          <div class="res">التصنيف: <span class="ans">منفرج الزاوية</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+ </div>
+</section>
+
+<!-- ===================== 2 · 4–6 ===================== -->
+<section class="slide" data-title="قياس الزوايا · 4–6">
+ <div class="wrap">
+  <div class="shead">
+    <div class="kicker">// PROBLEMS 04 → 06 · ANGLES</div>
+    <h2>أوجد قياس الزوايا المرقّمة</h2>
+    <div class="concept"><span class="d"></span>زاويتان على خط مستقيم مجموعهما <span class="m">180°</span> · المتقابلتان بالرأس متطابقتان · مجموع زوايا المثلث <span class="m">180°</span></div>
+  </div>
+  <div class="grid2">
+    <div class="panel">
+      <div class="phead"><i></i><i></i><i></i><span class="sp"></span><span>render://figure_04-06.svg</span></div>
+      <div class="pbody"><svg class="fig" id="g4" viewBox="0 0 500 320"></svg></div>
+      <div class="tip">↺ مرّر على أي خطوة لإبراز أجزائها في الشكل</div>
+    </div>
+    <div class="panel term">
+      <div class="phead"><i></i><i></i><i></i><span class="sp"></span><span>solver.run(04..06)</span><button class="btn run">▶ تشغيل</button></div>
+      <div class="steps">
+        <div class="step" data-hl="g4:a1 a125">
+          <div class="sn">04 › ∠1</div>
+          <p>الزاوية 1 والزاوية <span class="m">125°</span> متجاورتان على مستقيم (متكاملتان):</p>
+          <span class="eq">∠1 = 180° − 125° = 55°</span>
+          <div class="res">النتيجة: <span class="ans"><span class="m">m∠1 = 55°</span></span></div>
+        </div>
+        <div class="step" data-hl="g4:pLPR a125 a1v a2 a32">
+          <div class="sn">05 › ∠2</div>
+          <p>الزاوية <span class="m">∠LPR</span> تقابل الزاوية <span class="m">125°</span> بالرأس، إذن قياسها <span class="m">125°</span>. وفي المثلث السفلي:</p>
+          <span class="eq">∠2 = 180° − (125° + 32°) = 23°</span>
+          <div class="res">النتيجة: <span class="ans"><span class="m">m∠2 = 23°</span></span></div>
+        </div>
+        <div class="step" data-hl="g4:pTLP a1 a3 a62">
+          <div class="sn">06 › ∠3</div>
+          <p>في المثلث العلوي، حسب نظرية مجموع زوايا المثلث:</p>
+          <span class="eq">∠3 = 180° − (62° + 55°) = 63°</span>
+          <div class="res">النتيجة: <span class="ans"><span class="m">m∠3 = 63°</span></span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+ </div>
+</section>
+
+<!-- ===================== 3 · 7–8 ===================== -->
+<section class="slide" data-title="مثلثان متطابقان · 7–8">
+ <div class="wrap">
+  <div class="shead">
+    <div class="kicker">// PROBLEMS 07 → 08 · ALGEBRA</div>
+    <h2>إذا كان △RST ≅ △XYZ فأوجد x و y</h2>
+    <div class="concept"><span class="d"></span>ترتيب الحروف يحدد التناظر: <span class="m">R↔X ، S↔Y ، T↔Z</span></div>
+  </div>
+  <div class="grid2">
+    <div class="panel">
+      <div class="phead"><i></i><i></i><i></i><span class="sp"></span><span>render://figure_07-08.svg</span></div>
+      <div class="pbody"><svg class="fig" id="g7" viewBox="0 0 600 250"></svg></div>
+      <div class="lab" data-lab="7"></div>
+      <div class="lab" data-lab="8"></div>
+    </div>
+    <div class="panel term">
+      <div class="phead"><i></i><i></i><i></i><span class="sp"></span><span>solver.run(07..08)</span><button class="btn run">▶ تشغيل</button></div>
+      <div class="steps">
+        <div class="step" data-hl="g7:RT ZX aR aX">
+          <div class="sn">07–08 › التناظر</div>
+          <p>من عبارة التطابق: الضلع <span class="m"><span class="ov">RT</span></span> يناظر <span class="m"><span class="ov">XZ</span></span>، والزاوية <span class="m">∠R</span> تناظر <span class="m">∠X</span>.</p>
+        </div>
+        <div class="step" data-hl="g7:RT ZX">
+          <div class="sn">07 › قيمة x</div>
+          <div class="eqs"><span class="eq">x + 21 = 2x − 14</span><span class="eq">21 + 14 = 2x − x</span><span class="eq">x = 35</span></div>
+          <p class="note">التحقق: <span class="m">35 + 21 = 56</span> و <span class="m">2(35) − 14 = 56</span> ✓</p>
+          <div class="res">النتيجة: <span class="ans"><span class="m">x = 35</span></span></div>
+        </div>
+        <div class="step" data-hl="g7:aR aX">
+          <div class="sn">08 › قيمة y</div>
+          <div class="eqs"><span class="eq">4y − 10 = 3y + 5</span><span class="eq">4y − 3y = 5 + 10</span><span class="eq">y = 15</span></div>
+          <p class="note">التحقق: <span class="m">4(15) − 10 = 50°</span> و <span class="m">3(15) + 5 = 50°</span> ✓</p>
+          <div class="res">النتيجة: <span class="ans"><span class="m">y = 15</span></span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+ </div>
+</section>
+
+<!-- ===================== 4 · 9 ===================== -->
+<section class="slide" data-title="برهان تسلسلي · 9">
+ <div class="wrap">
+  <div class="shead">
+    <div class="kicker">// PROBLEM 09 · FLOW PROOF</div>
+    <h2>إثبات أن △XWZ ≅ △ZYX</h2>
+    <div class="concept"><span class="d"></span>المعطيات: <span class="m"><span class="ov">XY</span> ∥ <span class="ov">WZ</span></span> ، <span class="m"><span class="ov">XW</span> ∥ <span class="ov">YZ</span></span></div>
+  </div>
+  <div class="grid2">
+    <div class="panel">
+      <div class="phead"><i></i><i></i><i></i><span class="sp"></span><span>render://figure_09.svg</span></div>
+      <div class="pbody"><svg class="fig" id="g9" viewBox="0 0 380 270"></svg></div>
+      <div class="tip">↺ مرّر على أي سطر من البرهان لإبراز أجزائه</div>
+    </div>
+    <div class="panel term">
+      <div class="phead"><i></i><i></i><i></i><span class="sp"></span><span>proof.run(09)</span><button class="btn run">▶ تشغيل</button></div>
+      <div class="phdr"><span>#</span><span>العبارات</span><span>المبررات</span></div>
+      <div class="steps">
+        <div class="step prow" data-hl="g9:XY WZ XW YZ"><span class="k">1</span><span class="st m"><span class="ov">XY</span> ∥ <span class="ov">WZ</span> ، <span class="ov">XW</span> ∥ <span class="ov">YZ</span></span><span class="why">معطيات</span></div>
+        <div class="step prow" data-hl="g9:a2 a4 XY WZ"><span class="k">2</span><span class="st m">∠2 ≅ ∠4</span><span class="why">زاويتان متبادلتان داخليًا، لأن <span class="m">XY ∥ WZ</span> والقاطع <span class="m">XZ</span></span></div>
+        <div class="step prow" data-hl="g9:XZ"><span class="k">3</span><span class="st m"><span class="ov">XZ</span> ≅ <span class="ov">ZX</span></span><span class="why">خاصية الانعكاس (ضلع مشترك)</span></div>
+        <div class="step prow" data-hl="g9:a1 a3 XW YZ"><span class="k">4</span><span class="st m">∠1 ≅ ∠3</span><span class="why">زاويتان متبادلتان داخليًا، لأن <span class="m">XW ∥ YZ</span> والقاطع <span class="m">XZ</span></span></div>
+        <div class="step prow" data-hl="g9:pXWZ pZYX"><span class="k">5</span><span class="st m">△XWZ ≅ △ZYX</span><span class="why">مسلّمة <b class="m">ASA</b></span></div>
+        <div class="step"><div class="res">النتيجة: <span class="ans"><span class="m">△XWZ ≅ △ZYX · ASA</span></span></div>
+          <p class="note">الضلع المشترك <span class="m">XZ</span> محصور بين الزاويتين <span class="m">∠1</span> و <span class="m">∠4</span> في المثلث الأول، وبين <span class="m">∠3</span> و <span class="m">∠2</span> في المثلث الثاني.</p></div>
+      </div>
+    </div>
+  </div>
+ </div>
+</section>
+
+<!-- ===================== 5 · 10 ===================== -->
+<section class="slide" data-title="اختيار من متعدد · 10">
+ <div class="wrap">
+  <div class="shead">
+    <div class="kicker">// PROBLEM 10 · MULTIPLE CHOICE</div>
+    <h2>ما قيمة x في الشكل؟</h2>
+    <div class="concept"><span class="d"></span>زاويتا القاعدة في المثلث المتطابق الضلعين متطابقتان</div>
+  </div>
+  <div class="grid2">
+    <div class="panel">
+      <div class="phead"><i></i><i></i><i></i><span class="sp"></span><span>render://figure_10.svg</span></div>
+      <div class="pbody"><svg class="fig" id="g10" viewBox="0 0 370 230"></svg></div>
+      <div class="choices">
+        <div class="choice" data-c="A"><b>A</b><span class="m">36</span></div>
+        <div class="choice" data-c="B"><b>B</b><span class="m">32</span></div>
+        <div class="choice" data-c="C"><b>C</b><span class="m">28</span></div>
+        <div class="choice" data-c="D"><b>D</b><span class="m">22</span></div>
+      </div>
+      <div class="tip">اضغط على أي خيار لتختبر نفسك</div>
+    </div>
+    <div class="panel term">
+      <div class="phead"><i></i><i></i><i></i><span class="sp"></span><span>solver.run(10)</span><button class="btn run">▶ تشغيل</button></div>
+      <div class="steps">
+        <div class="step" data-hl="g10:pPQM aP aM1 PQ QM">
+          <div class="sn">10 › المثلث الأيسر</div>
+          <p>المثلث الأيسر متطابق الضلعين، فزاويتا قاعدته متساويتان:</p>
+          <span class="eq">(180° − 116°) ÷ 2 = 32°</span>
+        </div>
+        <div class="step" data-hl="g10:aM1 a72 aM2">
+          <div class="sn">10 › الخط المستقيم</div>
+          <p>عند الرأس المشترك ثلاث زوايا على خط مستقيم:</p>
+          <span class="eq">32° + 72° + ∠KMN = 180° ⇒ ∠KMN = 76°</span>
+        </div>
+        <div class="step" data-hl="g10:pMKN aM2 aN aK KM KN">
+          <div class="sn">10 › المثلث الطويل</div>
+          <p>المثلث الأيمن متطابق الضلعين أيضًا، فزاويتا قاعدته <span class="m">76°</span>:</p>
+          <span class="eq">x = 180° − (76° + 76°) = 28°</span>
+          <div class="res">الإجابة: <span class="ans"><span class="m">C · x = 28</span></span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+ </div>
+</section>
+
+<!-- ===================== 6 · 11 ===================== -->
+<section class="slide" data-title="المستوى الإحداثي · 11">
+ <div class="wrap">
+  <div class="shead">
+    <div class="kicker">// PROBLEM 11 · COORDINATE PLANE</div>
+    <h2>هل △TJD ≅ △SEK ؟ نحسبها بالكود</h2>
+    <div class="concept"><span class="d"></span>صيغة المسافة: <span class="m">d = √((x₂ − x₁)² + (y₂ − y₁)²)</span> ثم نطبّق SSS</div>
+  </div>
+  <div class="grid2">
+    <div class="stack">
+      <div class="panel">
+        <div class="phead"><i></i><i></i><i></i><span class="sp"></span><span>plot://coordinate_plane.svg</span></div>
+        <div class="pbody"><svg class="fig" id="cp" viewBox="0 0 520 360"></svg></div>
+        <div class="cap" id="cpLegend" style="padding-bottom:14px"></div>
+      </div>
+      <div class="panel">
+        <div class="phead"><i></i><i></i><i></i><span class="sp"></span><span>engine.js</span></div>
+<div class="code"><span class="c">// نفس الكود اللي حسب الجدول في هذي الشريحة</span>
+<span class="k">const</span> <span class="f">dist</span> = (P, Q) =&gt; Math.<span class="f">hypot</span>(Q.x - P.x, Q.y - P.y);
+
+<span class="k">const</span> sides1 = [<span class="f">dist</span>(T,J), <span class="f">dist</span>(J,D), <span class="f">dist</span>(T,D)];
+<span class="k">const</span> sides2 = [<span class="f">dist</span>(S,E), <span class="f">dist</span>(E,K), <span class="f">dist</span>(S,K)];
+
+<span class="c">// SSS: الأضلاع الثلاثة المتناظرة متطابقة؟</span>
+<span class="k">const</span> congruent = sides1.<span class="f">every</span>((s, i) =&gt; s === sides2[i]);</div>
+      </div>
+    </div>
+    <div class="panel term">
+      <div class="phead"><i></i><i></i><i></i><span class="sp"></span><span id="cpRun">solver.run(11)</span><button class="btn run">▶ تشغيل</button></div>
+      <div class="steps" id="cpRows"></div>
+    </div>
+  </div>
+ </div>
+</section>
+
+<!-- ===================== 7 · 12–15 ===================== -->
+<section class="slide" data-title="نظريات التطابق · 12–15">
+ <div class="wrap">
+  <div class="shead">
+    <div class="kicker">// PROBLEMS 12 → 15 · POSTULATES</div>
+    <h2>حدد النظرية أو المسلّمة</h2>
+    <div class="concept"><span class="d"></span>SSS · SAS · ASA · AAS — وإذا ما كفت المعطيات نكتب «غير ممكن»</div>
+  </div>
+  <div class="grid2">
+    <div class="panel">
+      <div class="phead"><i></i><i></i><i></i><span class="sp"></span><span>render://figure_12-15.svg</span></div>
+      <div class="pbody quad">
+        <div><svg class="fig" id="g12" viewBox="0 0 200 230"></svg><div class="cap"><b>12</b></div></div>
+        <div><svg class="fig" id="g13" viewBox="0 0 200 230"></svg><div class="cap"><b>13</b></div></div>
+        <div><svg class="fig" id="g14" viewBox="0 0 200 230"></svg><div class="cap"><b>14</b></div></div>
+        <div><svg class="fig" id="g15" viewBox="0 0 200 260"></svg><div class="cap"><b>15</b></div></div>
+      </div>
+      <div class="tip">↺ مرّر على أي خطوة لإبراز أجزائها</div>
+    </div>
+    <div class="panel term">
+      <div class="phead"><i></i><i></i><i></i><span class="sp"></span><span>solver.run(12..15)</span><button class="btn run">▶ تشغيل</button></div>
+      <div class="steps">
+        <div class="step" data-hl="g12:aA aB aN1 aN2 MN">
+          <div class="sn">12</div>
+          <p><span class="m">∠A ≅ ∠B</span> و <span class="m">∠ANM ≅ ∠BNM</span> (من العلامات)، و <span class="m"><span class="ov">MN</span></span> ضلع مشترك، لكنه <b>غير محصور</b> بين الزاويتين.</p>
+          <div class="res">المسلّمة: <span class="ans"><span class="m">AAS</span></span></div>
+        </div>
+        <div class="step" data-hl="g13:PQ SR PS QR PR">
+          <div class="sn">13</div>
+          <p><span class="m"><span class="ov">PQ</span> ≅ <span class="ov">RS</span></span> و <span class="m"><span class="ov">PS</span> ≅ <span class="ov">QR</span></span> (من العلامات)، والقطر <span class="m"><span class="ov">PR</span></span> ضلع مشترك.</p>
+          <div class="res">المسلّمة: <span class="ans"><span class="m">SSS</span></span></div>
+        </div>
+        <div class="step" data-hl="g14:TL TR LB RB LR">
+          <div class="sn">14</div>
+          <p>الضلعان المتطابقان <span class="m">TL ≅ TR</span> في المثلث نفسه، و <span class="m">LB ≅ RB</span> في المثلث الآخر، فلا يوجد إلا الضلع المشترك <span class="m">LR</span> متناظرًا.</p>
+          <div class="res">النتيجة: <span class="ans no">غير ممكن</span></div>
+        </div>
+        <div class="step" data-hl="g15:TL TR aT1 aT2 TB">
+          <div class="sn">15</div>
+          <p><span class="m"><span class="ov">TL</span> ≅ <span class="ov">TR</span></span> و <span class="m">∠LTB ≅ ∠RTB</span>، و <span class="m"><span class="ov">TB</span></span> ضلع مشترك، والزاوية <b>محصورة</b> بين الضلعين.</p>
+          <div class="res">المسلّمة: <span class="ans"><span class="m">SAS</span></span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+ </div>
+</section>
+
+<!-- ===================== 8 · 16–17 ===================== -->
+<section class="slide" data-title="قياس الزاويتين · 16–17">
+ <div class="wrap">
+  <div class="shead">
+    <div class="kicker">// PROBLEMS 16 → 17 · ANGLES</div>
+    <h2>أوجد قياس ∠1 و ∠2</h2>
+    <div class="concept"><span class="d"></span>الضلعان المتطابقان تقابلهما زاويتان متطابقتان</div>
+  </div>
+  <div class="grid2">
+    <div class="panel">
+      <div class="phead"><i></i><i></i><i></i><span class="sp"></span><span>render://figure_16-17.svg</span></div>
+      <div class="pbody"><svg class="fig" id="g16" viewBox="0 0 370 220"></svg></div>
+      <div class="tip">↺ مرّر على أي خطوة لإبراز أجزائها في الشكل</div>
+    </div>
+    <div class="panel term">
+      <div class="phead"><i></i><i></i><i></i><span class="sp"></span><span>solver.run(16..17)</span><button class="btn run">▶ تشغيل</button></div>
+      <div class="steps">
+        <div class="step" data-hl="g16:aA aC a1 a2">
+          <div class="sn">16–17 › الزاوية B</div>
+          <p>في المثلث الكبير:</p>
+          <span class="eq">∠B = 180° − (24° + 66°) = 90°</span>
+        </div>
+        <div class="step" data-hl="g16:pPBC PB PC aC a1">
+          <div class="sn">16 › ∠1</div>
+          <p><span class="m"><span class="ov">PB</span> ≅ <span class="ov">PC</span></span>، إذن △PBC متطابق الضلعين، وزاويتا قاعدته متطابقتان:</p>
+          <span class="eq">∠1 = ∠PCB = 66°</span>
+          <div class="res">النتيجة: <span class="ans"><span class="m">m∠1 = 66°</span></span></div>
+        </div>
+        <div class="step" data-hl="g16:a1 a2">
+          <div class="sn">17 › ∠2</div>
+          <p>الزاويتان 1 و 2 تكوّنان الزاوية القائمة B:</p>
+          <span class="eq">∠2 = 90° − 66° = 24°</span>
+          <div class="res">النتيجة: <span class="ans"><span class="m">m∠2 = 24°</span></span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+ </div>
+</section>
+
+<!-- ===================== 9 · 18 ===================== -->
+<section class="slide" data-title="برهان إحداثي · 18">
+ <div class="wrap">
+  <div class="shead">
+    <div class="kicker">// PROBLEM 18 · COORDINATE PROOF</div>
+    <h2>إثبات أن CM عمودي على AB</h2>
+    <div class="concept"><span class="d"></span>المستقيمان متعامدان إذا كان حاصل ضرب ميليهما يساوي <span class="m">−1</span></div>
+  </div>
+  <div class="grid2">
+    <div class="panel">
+      <div class="phead"><i></i><i></i><i></i><span class="sp"></span><span>plot://coordinate_proof.svg</span></div>
+      <div class="pbody"><svg class="fig" id="g18" viewBox="0 0 340 300"></svg></div>
+    </div>
+    <div class="panel term">
+      <div class="phead"><i></i><i></i><i></i><span class="sp"></span><span>proof.run(18)</span><button class="btn run">▶ تشغيل</button></div>
+      <div class="steps">
+        <div class="step" data-hl="g18:CA CB rC">
+          <div class="sn">18 › وضع المثلث</div>
+          <p>نضع الزاوية القائمة <span class="m">C</span> عند نقطة الأصل، والساقين المتطابقين على المحورين بطول <span class="m">a</span>:</p>
+          <span class="eq">C(0, 0) · A(a, 0) · B(0, a)</span>
+        </div>
+        <div class="step" data-hl="g18:AM MB vM">
+          <div class="sn">18 › نقطة المنتصف M</div>
+          <span class="eq">M = ((a + 0)/2 , (0 + a)/2) = (a/2 , a/2)</span>
+        </div>
+        <div class="step" data-hl="g18:CM">
+          <div class="sn">18 › ميل CM</div>
+          <span class="eq">m(CM) = (a/2 − 0) / (a/2 − 0) = 1</span>
+        </div>
+        <div class="step" data-hl="g18:AM MB">
+          <div class="sn">18 › ميل AB</div>
+          <span class="eq">m(AB) = (a − 0) / (0 − a) = −1</span>
+        </div>
+        <div class="step" data-hl="g18:CM AM MB rM">
+          <div class="sn">18 › النتيجة</div>
+          <span class="eq">1 × (−1) = −1</span>
+          <p>حاصل ضرب الميلين يساوي <span class="m">−1</span>، إذن المستقيمان متعامدان:</p>
+          <div class="res">النتيجة: <span class="ans"><span class="m"><span class="ov">CM</span> ⊥ <span class="ov">AB</span> ✓</span></span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+ </div>
+</section>
+
+<!-- ===================== 10 · DASHBOARD ===================== -->
+<section class="slide" data-title="لوحة النتائج">
+ <div class="wrap">
+  <div class="shead">
+    <div class="kicker">// BUILD SUCCESSFUL · 18/18 SOLVED</div>
+    <h2>لوحة النتائج النهائية</h2>
+    <div class="concept"><span class="d"></span>اضغط على أي بطاقة للرجوع إلى حلّها</div>
+  </div>
+  <div class="steps dash">
+    <div class="step" data-go="1"><div class="q"><span>Q01</span><i></i></div><div class="a">متطابق الزوايا</div><div class="t">△ABD</div></div>
+    <div class="step" data-go="1"><div class="q"><span>Q02</span><i></i></div><div class="a">قائم الزاوية</div><div class="t">△ABC</div></div>
+    <div class="step" data-go="1"><div class="q"><span>Q03</span><i></i></div><div class="a">منفرج الزاوية</div><div class="t">△BDC</div></div>
+    <div class="step" data-go="2"><div class="q"><span>Q04</span><i></i></div><div class="a m">m∠1 = 55°</div><div class="t">زاويتان متكاملتان</div></div>
+    <div class="step" data-go="2"><div class="q"><span>Q05</span><i></i></div><div class="a m">m∠2 = 23°</div><div class="t">متقابلتان بالرأس</div></div>
+    <div class="step" data-go="2"><div class="q"><span>Q06</span><i></i></div><div class="a m">m∠3 = 63°</div><div class="t">مجموع زوايا المثلث</div></div>
+    <div class="step" data-go="3"><div class="q"><span>Q07</span><i></i></div><div class="a m">x = 35</div><div class="t m">RT = XZ = 56</div></div>
+    <div class="step" data-go="3"><div class="q"><span>Q08</span><i></i></div><div class="a m">y = 15</div><div class="t m">∠R = ∠X = 50°</div></div>
+    <div class="step" data-go="4"><div class="q"><span>Q09</span><i></i></div><div class="a m">ASA</div><div class="t">برهان تسلسلي</div></div>
+    <div class="step" data-go="5"><div class="q"><span>Q10</span><i></i></div><div class="a m">C · 28</div><div class="t">زاويتا القاعدة 76°</div></div>
+    <div class="step" data-go="6"><div class="q"><span>Q11</span><i></i></div><div class="a">متطابقان ✓</div><div class="t m">SSS · √65, √37, √26</div></div>
+    <div class="step" data-go="7"><div class="q"><span>Q12</span><i></i></div><div class="a m">AAS</div><div class="t">زاويتان وضلع غير محصور</div></div>
+    <div class="step" data-go="7"><div class="q"><span>Q13</span><i></i></div><div class="a m">SSS</div><div class="t">ثلاثة أضلاع</div></div>
+    <div class="step" data-go="7"><div class="q"><span>Q14</span><i></i></div><div class="a">غير ممكن</div><div class="t">المعطيات لا تكفي</div></div>
+    <div class="step" data-go="7"><div class="q"><span>Q15</span><i></i></div><div class="a m">SAS</div><div class="t">ضلعان وزاوية محصورة</div></div>
+    <div class="step" data-go="8"><div class="q"><span>Q16</span><i></i></div><div class="a m">m∠1 = 66°</div><div class="t">متطابق الضلعين</div></div>
+    <div class="step" data-go="8"><div class="q"><span>Q17</span><i></i></div><div class="a m">m∠2 = 24°</div><div class="t">90° − 66°</div></div>
+    <div class="step" data-go="9"><div class="q"><span>Q18</span><i></i></div><div class="a m">CM ⊥ AB</div><div class="t">الميلان 1 و −1</div></div>
+  </div>
+  <div class="panel" style="margin-top:22px">
+    <div class="phead"><i></i><i></i><i></i><span class="sp"></span><span>about://how-this-was-built</span></div>
+    <div class="stackchips">
+      <span class="sc"><b>HTML5</b> · هيكل الصفحة</span>
+      <span class="sc"><b>CSS3</b> · التصميم والحركة</span>
+      <span class="sc"><b>JavaScript</b> · التنقل والحسابات</span>
+      <span class="sc"><b>SVG</b> · رسم الأشكال برمجيًا</span>
+      <span class="sc"><b>Math.hypot()</b> · صيغة المسافة</span>
+      <span class="sc"><b>0</b> مكتبات خارجية</span>
+    </div>
+  </div>
+ </div>
+</section>
+
+</main>
+
+<footer class="bottom">
+  <div class="prog" id="prog"></div>
+  <button class="btn" id="prevBtn">→ السابق</button>
+  <div class="hint"><kbd>Space</kbd> الخطوة التالية · مرّر على الخطوات لإبراز الشكل</div>
+  <div class="count" id="count">01 / 12</div>
+  <button class="btn" id="nextBtn">التالي ←</button>
+</footer>
+
+<div class="menu" id="menu">
+  <h3>// INDEX</h3>
+  <div class="mgrid" id="mgrid"></div>
+</div>
+
+<script>
+(function(){
+'use strict';
+const NS='http://www.w3.org/2000/svg';
+const reg={};
+const mk=(tag,attrs,parent)=>{const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(parent)parent.appendChild(e);return e};
+const add=(id,key,el)=>{(reg[id][key]=reg[id][key]||[]).push(el)};
+const unit=(a,b)=>{const dx=b[0]-a[0],dy=b[1]-a[1],L=Math.hypot(dx,dy)||1;return[dx/L,dy/L]};
+
+/* ================= figure engine ================= */
+function draw(id,f){
+  const svg=document.getElementById(id); if(!svg)return; reg[id]={};
+  const P=f.pts, names=Object.keys(P);
+  const cx=names.reduce((s,n)=>s+P[n][0],0)/names.length, cy=names.reduce((s,n)=>s+P[n][1],0)/names.length;
+  const gPoly=mk('g',{},svg), gSeg=mk('g',{},svg), gMark=mk('g',{},svg), gTxt=mk('g',{},svg);
+  (f.polys||[]).forEach(n=>{const alt=n.endsWith('*');const nm=n.replace('*','');
+    const e=mk('polygon',{points:[...nm].map(c=>P[c].join(',')).join(' '),class:'poly'+(alt?' alt':'')},gPoly);add(id,'p'+nm,e)});
+  names.forEach(n=>{const e=mk('circle',{cx:P[n][0],cy:P[n][1],r:15,class:'halo'},gPoly);add(id,'v'+n,e)});
+  (f.axes||[]).forEach(([a,b])=>mk('line',{x1:P[a][0],y1:P[a][1],x2:P[b][0],y2:P[b][1],class:'axis'},gPoly));
+  (f.segs||[]).forEach((s,i)=>{const a=P[s[0]],b=P[s[1]];
+    const e=mk('path',{d:`M${a[0]},${a[1]} L${b[0]},${b[1]}`,class:'seg',pathLength:1,style:`--d:${(i*0.12).toFixed(2)}s`},gSeg);
+    add(id,s,e);add(id,s[1]+s[0],e)});
+  (f.ticks||[]).forEach(([s,n])=>{const a=P[s[0]],b=P[s[1]];const[ux,uy]=unit(a,b),nx=-uy,ny=ux;const mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2;
+    for(let k=0;k<n;k++){const o=(k-(n-1)/2)*6,x=mx+ux*o,y=my+uy*o;
+      const e=mk('line',{x1:x-nx*7,y1:y-ny*7,x2:x+nx*7,y2:y+ny*7,class:'tick'},gMark);add(id,s,e);add(id,s[1]+s[0],e)}});
+  (f.par||[]).forEach(p=>{const[s,cnt]=Array.isArray(p)?p:[p,1];const a=P[s[0]],b=P[s[1]];const[ux,uy]=unit(a,b),nx=-uy,ny=ux;
+    for(let k=0;k<cnt;k++){const t=.3,x=a[0]+(b[0]-a[0])*t+ux*k*7,y=a[1]+(b[1]-a[1])*t+uy*k*7;
+    const e=mk('path',{d:`M${x-ux*7+nx*6},${y-uy*7+ny*6} L${x},${y} L${x-ux*7-nx*6},${y-uy*7-ny*6}`,class:'par'},gMark);add(id,s,e);add(id,s[1]+s[0],e)}});
+  (f.arrows||[]).forEach(s=>{const a=P[s[0]],b=P[s[1]];const[ux,uy]=unit(a,b),nx=-uy,ny=ux;
+    mk('path',{d:`M${b[0]-ux*11+nx*6},${b[1]-uy*11+ny*6} L${b[0]},${b[1]} L${b[0]-ux*11-nx*6},${b[1]-uy*11-ny*6}`,class:'arrowh'},gMark)});
+  (f.right||[]).forEach(([v,p1,p2,key,rc])=>{const V=P[v],u1=unit(V,P[p1]),u2=unit(V,P[p2]),s=14;
+    const e=mk('path',{d:`M${V[0]+u1[0]*s},${V[1]+u1[1]*s} L${V[0]+u1[0]*s+u2[0]*s},${V[1]+u1[1]*s+u2[1]*s} L${V[0]+u2[0]*s},${V[1]+u2[1]*s}`,class:'rt'+(rc?' '+rc:'')},gMark);
+    if(key)add(id,key,e)});
+  (f.angles||[]).forEach(a=>{const V=P[a.v],u1=unit(V,P[a.p[0]]),u2=unit(V,P[a.p[1]]);
+    const a1=Math.atan2(u1[1],u1[0]),a2=Math.atan2(u2[1],u2[0]);let d=a2-a1;
+    while(d>Math.PI)d-=2*Math.PI;while(d<=-Math.PI)d+=2*Math.PI;const sw=d>0?1:0;
+    const n=a.n===undefined?1:a.n;
+    for(let k=0;k<n;k++){const r=(a.r||20)+k*5;
+      const s=[V[0]+r*Math.cos(a1),V[1]+r*Math.sin(a1)],e=[V[0]+r*Math.cos(a2),V[1]+r*Math.sin(a2)];
+      const el=mk('path',{d:`M${s[0]},${s[1]} A${r},${r} 0 0 ${sw} ${e[0]},${e[1]}`,class:'arc '+(a.ac||'')},gMark);add(id,a.k,el)}
+    if(a.t){const bx=u1[0]+u2[0],by=u1[1]+u2[1],bl=Math.hypot(bx,by)||1,dd=a.d||40;
+      const t=mk('text',{x:V[0]+bx/bl*dd,y:V[1]+by/bl*dd,class:'alabel '+(a.cls||'')},gTxt);t.textContent=a.t;add(id,a.k,t)}
+  });
+  (f.side||[]).forEach(([s,txt,off])=>{const a=P[s[0]],b=P[s[1]];const[ux,uy]=unit(a,b);let nx=-uy,ny=ux;
+    const mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2;if((mx-cx)*nx+(my-cy)*ny<0){nx=-nx;ny=-ny}
+    const anchor=nx<-.35?'end':nx>.35?'start':'middle';
+    const t=mk('text',{x:mx+nx*off,y:my+ny*off,class:'slabel','text-anchor':anchor},gTxt);t.textContent=txt;add(id,s,t);add(id,s[1]+s[0],t)});
+  if(f.labels)Object.keys(f.labels).forEach(n=>{const[dx,dy,txt,nodot]=f.labels[n];
+    if(!nodot)mk('circle',{cx:P[n][0],cy:P[n][1],r:3,class:'vdot'},gTxt);
+    const t=mk('text',{x:P[n][0]+dx,y:P[n][1]+dy,class:'vlabel'+(txt&&txt.length>2?' vsmall':'')},gTxt);t.textContent=txt||n});
+}
+
+const FIGS={
+  g1:{pts:{A:[80,230],B:[80,50],C:[392,50],D:[236,140]},
+    polys:['ABD','BDC*','ABC'],segs:['AB','BC','CD','DA','BD'],
+    right:[['B','A','C','rB']],ticks:[['AB',1],['BD',1],['AD',1],['DC',1]],
+    angles:[{k:'aA',v:'A',p:['B','D'],n:0,t:'60°',d:40,cls:'ghost'},{k:'aB1',v:'B',p:['A','D'],n:0,t:'60°',d:46,cls:'ghost'},
+      {k:'aB2',v:'B',p:['D','C'],n:0,t:'30°',d:62,cls:'ghost'},{k:'aD1',v:'D',p:['A','B'],n:0,t:'60°',d:36,cls:'ghost'},
+      {k:'aD2',v:'D',p:['B','C'],n:0,t:'120°',d:40,cls:'ghost'},{k:'aC',v:'C',p:['B','A'],n:0,t:'30°',d:62,cls:'ghost'}],
+    labels:{A:[-14,8],B:[-14,-8],C:[14,-8],D:[6,20]}},
+  g4:{pts:{T:[140,40],L:[50,210],P:[330,210],R:[430,300],E:[485,210]},
+    polys:['TLP','LPR*'],segs:['LT','TP','PR','LR','LP','PE'],arrows:['PE'],
+    angles:[{k:'a62',v:'L',p:['T','P'],r:28,t:'62°',d:52},{k:'a2',v:'L',p:['P','R'],r:44,t:'2',d:66,cls:'num'},
+      {k:'a3',v:'T',p:['L','P'],r:22,t:'3',d:42,cls:'num'},{k:'a1',v:'P',p:['T','L'],r:20,t:'1',d:36,cls:'num'},
+      {k:'a125',v:'P',p:['T','E'],r:22,t:'125°',d:48},{k:'a1v',v:'P',p:['L','R'],n:0,t:'125°',d:46,cls:'ghost'},
+      {k:'a32',v:'R',p:['L','P'],r:34,t:'32°',d:66}],
+    labels:{T:[0,-14],L:[-14,4],P:[10,18],R:[14,8]}},
+  g7:{pts:{R:[40,70],T:[250,45],S:[130,200],Y:[470,40],Z:[330,215],X:[570,195]},
+    polys:['RST','XYZ*'],segs:['RT','TS','SR','YZ','ZX','XY'],
+    side:[['RT','(x + 21)',14],['ZX','(2x − 14)',16]],
+    angles:[{k:'aR',v:'R',p:['T','S'],r:22,t:'(4y − 10)°',d:80},{k:'aX',v:'X',p:['Y','Z'],r:22,t:'(3y + 5)°',d:84}],
+    labels:{R:[-14,-4],T:[12,-10],S:[0,18],Y:[0,-14],Z:[-14,8],X:[14,8]}},
+  g9:{pts:{X:[110,40],Y:[340,40],Z:[280,230],W:[50,230]},
+    polys:['XWZ','ZYX*'],segs:['XY','YZ','ZW','WX','XZ'],par:[['XY',1],['WZ',1],['XW',2],['YZ',2]],
+    angles:[{k:'a1',v:'X',p:['W','Z'],r:22,t:'1',d:38,cls:'num'},{k:'a2',v:'X',p:['Z','Y'],r:22,n:2,t:'2',d:40,cls:'num'},
+      {k:'a3',v:'Z',p:['Y','X'],r:22,t:'3',d:38,cls:'num'},{k:'a4',v:'Z',p:['W','X'],r:22,n:2,t:'4',d:40,cls:'num'}],
+    labels:{X:[-6,-15],Y:[8,-15],Z:[8,17],W:[-10,17]}},
+  g10:{pts:{P:[20,200],Q:[140,130],M:[260,200],K:[290,30],N:[320,200]},
+    polys:['PQM','MKN*'],segs:['PQ','QM','MK','KN','PM','MN'],ticks:[['PQ',1],['QM',1],['MK',2],['KN',2]],
+    angles:[{k:'aQ',v:'Q',p:['P','M'],r:18,t:'116°',d:36},{k:'a72',v:'M',p:['Q','K'],r:22,t:'72°',d:44},
+      {k:'aK',v:'K',p:['M','N'],r:22,t:'x°',d:62},
+      {k:'aP',v:'P',p:['Q','M'],n:0,t:'32°',d:46,cls:'ghost'},{k:'aM1',v:'M',p:['P','Q'],n:0,t:'32°',d:42,cls:'ghost'},
+      {k:'aM2',v:'M',p:['K','N'],n:0,t:'76°',d:36,cls:'ghost'},{k:'aN',v:'N',p:['M','K'],n:0,t:'76°',d:36,cls:'ghost'}],
+    labels:{P:[-10,14],Q:[0,-14],M:[0,18],K:[0,-14],N:[12,12]}},
+  g12:{pts:{A:[20,30],B:[180,30],M:[100,70],N:[100,210]},polys:['AMN','BMN*'],
+    segs:['AM','MB','MN','AN','BN'],
+    angles:[{k:'aA',v:'A',p:['M','N'],r:22},{k:'aB',v:'B',p:['M','N'],r:22},{k:'aN1',v:'N',p:['A','M'],r:24,n:2},{k:'aN2',v:'N',p:['B','M'],r:24,n:2}],
+    labels:{A:[-10,-10],B:[10,-10],M:[0,-14],N:[0,16]}},
+  g13:{pts:{P:[40,25],Q:[160,25],R:[160,205],S:[40,205]},polys:['PQR','PSR*'],
+    segs:['PQ','QR','RS','SP','PR'],ticks:[['PQ',1],['SR',1],['PS',2],['QR',2]],
+    labels:{P:[-12,-8],Q:[12,-8],R:[12,12],S:[-12,12]}},
+  g14:{pts:{T:[100,20],L:[50,115],R:[150,115],B:[100,210]},polys:['TLR','BLR*'],
+    segs:['TL','TR','LR','LB','RB'],ticks:[['TL',1],['TR',1],['LB',2],['RB',2]],
+    labels:{T:[0,-12],L:[-13,4],R:[13,4],B:[0,16]}},
+  g15:{pts:{T:[100,25],L:[35,120],R:[165,120],B:[100,245]},polys:['TLB','TRB*'],
+    segs:['TL','TR','LB','RB','TB'],ticks:[['TL',1],['TR',1]],
+    angles:[{k:'aT1',v:'T',p:['L','B'],r:22,n:2},{k:'aT2',v:'T',p:['R','B'],r:22,n:2}],
+    labels:{T:[0,-12],L:[-13,4],R:[13,4],B:[0,14]}},
+  g16:{pts:{A:[30,190],B:[330,190],C:[330,56],P:[180,123]},polys:['PBC'],
+    segs:['AP','PC','AB','BC','PB'],ticks:[['PC',2],['PB',2]],
+    angles:[{k:'aA',v:'A',p:['B','P'],r:34,t:'24°',d:64},{k:'aC',v:'C',p:['B','P'],r:20,t:'66°',d:40},
+      {k:'a1',v:'B',p:['C','P'],r:20,t:'1',d:36,cls:'num'},{k:'a2',v:'B',p:['A','P'],r:30,t:'2',d:52,cls:'num'},
+      {k:'a3',v:'P',p:['C','B'],r:16,t:'3',d:30,cls:'num'},{k:'a4',v:'P',p:['A','B'],r:16,t:'4',d:30,cls:'num'}],
+    labels:{A:[-12,8],B:[12,10],C:[12,-8],P:[-4,-16]}},
+  g18:{pts:{C:[60,250],A:[250,250],B:[60,60],M:[155,155],E:[320,250],F:[60,20]},
+    axes:[['C','E'],['C','F']],segs:['CA','CB','AM','MB','CM'],ticks:[['CA',1],['CB',1],['AM',2],['MB',2]],
+    right:[['C','A','B','rC'],['M','C','A','rM','ghost']],
+    labels:{C:[-14,18,'C(0, 0)'],A:[0,20,'A(a, 0)'],B:[40,-2,'B(0, a)'],M:[44,-14,'M(a/2, a/2)'],E:[0,16,'x',true],F:[12,6,'y',true]}}
+};
+Object.keys(FIGS).forEach(id=>draw(id,FIGS[id]));
+// the "52°" at U is the deduced angle: show it softly
+
+function hl(spec,on,cls){cls=cls||'hl';if(!spec)return;
+  spec.split('|').forEach(part=>{const i=part.indexOf(':');const fid=part.slice(0,i).trim(),keys=part.slice(i+1).trim().split(/\s+/);
+    if(!reg[fid])return;keys.forEach(k=>(reg[fid][k]||[]).forEach(e=>e.classList.toggle(cls,on)))})}
+
+/* ================= bidi fix: isolate LTR math runs inside Arabic text ================= */
+const RX=/[A-Za-z0-9△∠°(][A-Za-z0-9△∠°≅≇≠=+−\-–()·.,\/ ∥⊥√²]*[A-Za-z0-9°)²]/g;
+const SKIP='svg,.m,.eq,.code,.sn,.kicker,.phead,.phdr,.lrow,.lh,.q,.cmd,script,style,bdi,.chip,.badge,.count,kbd,.brand,.tnum';
+function bidiFix(root){if(!root)return;const nodes=[];
+  const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:n=>{const p=n.parentElement;
+    if(!p||p.closest(SKIP))return NodeFilter.FILTER_REJECT;return /[A-Za-z0-9°]/.test(n.data)?NodeFilter.FILTER_ACCEPT:NodeFilter.FILTER_SKIP}});
+  while(w.nextNode())nodes.push(w.currentNode);
+  nodes.forEach(n=>{const s=n.data;RX.lastIndex=0;if(!RX.test(s))return;RX.lastIndex=0;
+    const frag=document.createDocumentFragment();let last=0,m;
+    while((m=RX.exec(s))){if(m.index>last)frag.appendChild(document.createTextNode(s.slice(last,m.index)));
+      const b=document.createElement('bdi');b.className='al';b.dir='ltr';b.textContent=m[0];frag.appendChild(b);last=m.index+m[0].length}
+    if(last<s.length)frag.appendChild(document.createTextNode(s.slice(last)));n.parentNode.replaceChild(frag,n)})}
+bidiFix(document.getElementById('deck'));
+
+/* ================= coordinate plane ================= */
+const S={T:[-4,-2],J:[0,5],D:[1,-1],S:[-1,3],E:[3,10],K:[4,4]};
+const cp=document.getElementById('cp'),cpRows=document.getElementById('cpRows');
+const xmin=-6,xmax=6,ymin=-3,ymax=11,sc=26,pad=22;
+const tX=x=>pad+(x-xmin)*sc,tY=y=>pad+(ymax-y)*sc;
+cp.setAttribute('viewBox',`0 0 ${(xmax-xmin)*sc+pad*2} ${(ymax-ymin)*sc+pad*2}`);
+cp.style.maxHeight='440px';
+const neg=v=>v<0?'−'+(-v):String(v);
+const par=v=>v<0?'('+neg(v)+')':String(v);
+function dRow(n1,n2,P,Q){const dx=Q[0]-P[0],dy=Q[1]-P[1],d2=dx*dx+dy*dy,r=Math.sqrt(d2);
+  const val=Number.isInteger(r)?String(r):`√${d2} ≈ ${r.toFixed(2)}`;
+  return{d2,txt:`${n1}${n2} = √((${neg(Q[0])} − ${par(P[0])})² + (${neg(Q[1])} − ${par(P[1])})²) = √(${dx*dx} + ${dy*dy}) = ${val}`,short:Number.isInteger(r)?String(r):`√${d2}`}}
+function drawCP(){
+  cp.innerHTML='';
+  const g=mk('g',{},cp);
+  for(let x=xmin;x<=xmax;x++)mk('line',{x1:tX(x),y1:tY(ymin),x2:tX(x),y2:tY(ymax),class:x===0?'axis':'gridl'},g);
+  for(let y=ymin;y<=ymax;y++)mk('line',{x1:tX(xmin),y1:tY(y),x2:tX(xmax),y2:tY(y),class:y===0?'axis':'gridl'},g);
+  for(let x=xmin;x<=xmax;x++)if(x&&x%2===0){const t=mk('text',{x:tX(x),y:tY(0)+11,class:'tnum'},g);t.textContent=neg(x)}
+  for(let y=ymin;y<=ymax;y++)if(y&&y%2===0){const t=mk('text',{x:tX(0)-11,y:tY(y),class:'tnum'},g);t.textContent=neg(y)}
+  const tri=(names,cls,delay)=>{const pts=names.map(n=>S[n]);
+    mk('path',{d:'M'+pts.map(p=>tX(p[0])+','+tY(p[1])).join(' L')+' Z',class:cls+' drawp',pathLength:1,style:`--d:${delay}s`},cp);
+    const c=[pts.reduce((s,p)=>s+p[0],0)/3,pts.reduce((s,p)=>s+p[1],0)/3];
+    names.forEach(n=>{const p=S[n];mk('circle',{cx:tX(p[0]),cy:tY(p[1]),r:4.5,class:cls==='tri1'?'p1':'p2'},cp);
+      const u=unit(c,p);const t=mk('text',{x:tX(p[0])+u[0]*16,y:tY(p[1])-u[1]*16,class:'ptl '+(cls==='tri1'?'p1':'p2')},cp);t.textContent=n})};
+  tri(['T','J','D'],'tri1',0);tri(['S','E','K'],'tri2',.35);
+  const f=n=>`${n}(${neg(S[n][0])}, ${neg(S[n][1])})`;
+  document.getElementById('cpLegend').innerHTML=`<span style="color:var(--cyan)">${['T','J','D'].map(f).join(' · ')}</span><br><span style="color:var(--violet)">${['S','E','K'].map(f).join(' · ')}</span>`;
+  const pairs=[['T','J','S','E'],['J','D','E','K'],['T','D','S','K']];
+  let all=true,html='';
+  pairs.forEach(([a,b,x,y])=>{const r1=dRow(a,b,S[a],S[b]),r2=dRow(x,y,S[x],S[y]);const ok=r1.d2===r2.d2;if(!ok)all=false;
+    html+=`<div class="step"><div class="sn">11 › ${a}${b} ↔ ${x}${y}</div><div class="eqs"><span class="eq">${r1.txt}</span><span class="eq">${r2.txt}</span></div>
+      <span class="chk ${ok?'ok':'bad'}">${ok?`✓ ${a}${b} = ${x}${y} = ${r1.short}`:`✗ ${a}${b} = ${r1.short} ≠ ${x}${y} = ${r2.short}`}</span></div>`});
+  html+=`<div class="step"><div class="sn">11 › الحكم</div><p>الأضلاع الثلاثة المتناظرة متطابقة، إذن حسب مسلّمة <span class="m">SSS</span>:</p>
+      <div class="res">النتيجة: <span class="ans"><span class="m">△TJD ≅ △SEK ✓</span></span></div>
+      <p class="note">ملاحظة: كل رأس في △SEK = الرأس المناظر في △TJD + <span class="m">(3, 5)</span>، يعني المثلث الثاني إزاحة للأول.</p></div>`;
+  cpRows.innerHTML=html;bidiFix(cpRows);
+}
+drawCP();
+
+/* ================= x-labs ================= */
+const fmt=v=>{const r=Math.round(v*100)/100;return String(r)};
+const LABS={
+  '7':{v:'x',title:'lab://07 · حرّك x حتى يتساوى RT و XZ',min:0,max:50,step:1,val:10,target:35,rows:[['RT','x + 21',x=>x+21],['XZ','2x − 14',x=>2*x-14]]},
+  '8':{v:'y',title:'lab://08 · حرّك y حتى تتساوى ∠R و ∠X',min:0,max:30,step:1,val:4,target:15,rows:[['∠R','4y − 10',y=>4*y-10],['∠X','3y + 5',y=>3*y+5]]}
+};
+document.querySelectorAll('.lab').forEach(lab=>{const c=LABS[lab.dataset.lab];if(!c)return;
+  lab.innerHTML=`<div class="lh"><span dir="rtl">${c.title}</span><span class="xval">${c.v} = <b>${c.val}</b></span></div>
+    <input type="range" min="${c.min}" max="${c.max}" step="${c.step}" value="${c.val}" aria-label="x">
+    ${c.rows.map(r=>`<div class="lrow"><span>${r[0]}</span><span>${r[1]}</span><div class="bar"><i></i></div><span class="v"></span></div>`).join('')}
+    <div class="lstat"></div><div style="text-align:center;margin-top:8px"><button class="btn solve">⚡ حلّ تلقائي</button></div>`;
+  const inp=lab.querySelector('input'),xv=lab.querySelector('.xval b'),bars=[...lab.querySelectorAll('.bar i')],vs=[...lab.querySelectorAll('.lrow .v')],st=lab.querySelector('.lstat');
+  const mx=Math.max(1,...c.rows.map(r=>Math.max(r[2](c.min),r[2](c.max))));
+  const upd=()=>{const x=+inp.value;xv.textContent=fmt(x);const vals=c.rows.map(r=>r[2](x));
+    vals.forEach((v,i)=>{bars[i].style.width=Math.max(0,Math.min(100,v/mx*100))+'%';vs[i].textContent=fmt(v)});
+    const eq=vals.every(v=>Math.abs(v-vals[0])<1e-9);lab.classList.toggle('solved',eq);
+    st.innerHTML=eq?`✓ عند <span class="m">${c.v} = ${fmt(x)}</span> تتساوى القيمتان، وكل منهما = <span class="m">${fmt(vals[0])}</span>`:'✗ الأطوال غير متساوية بعد — حرّك المؤشر'};
+  inp.addEventListener('input',upd);upd();
+  let anim=null;
+  lab.querySelector('.solve').addEventListener('click',()=>{clearInterval(anim);
+    anim=setInterval(()=>{const x=+inp.value;if(Math.abs(x-c.target)<1e-9){clearInterval(anim);return}
+      inp.value=x+(c.target>x?c.step:-c.step);upd()},120)});
+});
+
+/* ================= multiple choice ================= */
+document.querySelectorAll('.choice').forEach(ch=>ch.addEventListener('click',()=>{
+  const ok=ch.dataset.c==='C';document.querySelectorAll('.choice').forEach(c=>c.classList.remove('right','wrong'));
+  ch.classList.add(ok?'right':'wrong');if(!ok)document.querySelector('.choice[data-c="C"]').classList.add('right')}));
+
+/* ================= deck navigation ================= */
+const slides=[...document.querySelectorAll('.slide')],N=slides.length;
+let cur=-1,auto=true,timers=[];
+const pad2=n=>String(n).padStart(2,'0');
+const clearT=()=>{timers.forEach(clearTimeout);timers=[]};
+function reveal(s){if(s.classList.contains('on'))return;s.classList.add('on');
+  const h=s.dataset.hl;if(h&&auto){hl(h,true);setTimeout(()=>{if(hovered!==s)hl(h,false)},1400)}}
+function play(scope,delay){clearT();delay=delay===undefined?450:delay;
+  const st=[...scope.querySelectorAll('.step')];st.forEach(s=>s.classList.remove('on'));
+  let t=delay;st.forEach(s=>{timers.push(setTimeout(()=>reveal(s),t));t+=s.classList.contains('bl')?420:(s.closest('.dash')?90:800)})}
+function hideAll(scope){scope.querySelectorAll('.step').forEach(s=>s.classList.remove('on'))}
+function go(i,force){i=Math.max(0,Math.min(N-1,i));if(i===cur&&!force)return;
+  const back=i<cur,nw=slides[i];clearT();clearPins();
+  nw.classList.toggle('back',back);void nw.offsetWidth;
+  if(cur>=0)slides[cur].classList.remove('active');
+  nw.classList.add('active');cur=i;nw.scrollTop=0;
+  if(auto||nw.querySelector('.dash')||i===0)play(nw);else hideAll(nw);
+  document.getElementById('ttl').innerHTML=`<b>${pad2(i)}</b> · ${nw.dataset.title}`;bidiFix(document.getElementById('ttl'));
+  document.getElementById('count').textContent=`${pad2(i+1)} / ${pad2(N)}`;
+  document.getElementById('prog').style.width=(i/(N-1)*100)+'%';
+  document.getElementById('prevBtn').disabled=i===0;document.getElementById('nextBtn').disabled=i===N-1;
+  document.querySelectorAll('.mitem').forEach((m,k)=>m.classList.toggle('cur',k===i));
+  try{history.replaceState(null,'','#s'+i)}catch(e){}
+}
+function step(){const s=slides[cur].querySelector('.step:not(.on)');if(s){clearT();const was=auto;auto=true;reveal(s);auto=was}else go(cur+1)}
+
+/* highlight: hover + pin */
+let hovered=null,pinned=null;
+function clearPins(){if(pinned){hl(pinned.dataset.hl,false,'pin');pinned.classList.remove('pinned');pinned=null}
+  document.querySelectorAll('.readout').forEach(r=>r.innerHTML='اضغط على مثلث لإبرازه في الشكل')}
+document.addEventListener('mouseover',e=>{const t=e.target.closest('[data-hl]');
+  if(t===hovered)return;if(hovered)hl(hovered.dataset.hl,false);hovered=t;if(t)hl(t.dataset.hl,true)});
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(b)setTimeout(()=>b.blur(),0);
+  const g=e.target.closest('[data-go]');if(g){toggleMenu(false);go(+g.dataset.go);return}
+  const t=e.target.closest('[data-hl]');if(t){const same=t===pinned;clearPins();
+    if(!same){pinned=t;t.classList.add('pinned');hl(t.dataset.hl,true,'pin');
+      if(t.dataset.say){const r=t.closest('.panel').querySelector('.readout');if(r){r.innerHTML=t.dataset.say;bidiFix(r)}}}}
+  const run=e.target.closest('.run');if(run){const sc=run.closest('.panel').querySelector('.steps');const was=auto;auto=true;play(sc,150);setTimeout(()=>{auto=was},150)}
+});
+
+/* buttons */
+document.getElementById('prevBtn').onclick=()=>go(cur-1);
+document.getElementById('nextBtn').onclick=()=>go(cur+1);
+const autoBtn=document.getElementById('autoBtn');
+autoBtn.onclick=()=>{auto=!auto;autoBtn.classList.toggle('on',auto);if(auto)play(slides[cur])};
+function fs(){try{if(!document.fullscreenElement){const p=document.documentElement.requestFullscreen();if(p&&p.catch)p.catch(()=>{})}else document.exitFullscreen()}catch(e){}}
+document.getElementById('fsBtn').onclick=fs;
+const menu=document.getElementById('menu');
+function toggleMenu(v){menu.classList.toggle('open',v===undefined?!menu.classList.contains('open'):v)}
+document.getElementById('menuBtn').onclick=()=>toggleMenu();
+menu.addEventListener('click',e=>{if(e.target===menu)toggleMenu(false)});
+document.getElementById('mgrid').innerHTML=slides.map((s,i)=>`<button class="mitem" data-go="${i}"><span class="n">${pad2(i)}</span><span>${s.dataset.title}</span></button>`).join('');
+bidiFix(document.getElementById('mgrid'));
+
+/* keyboard (RTL: left arrow = next) */
+addEventListener('keydown',e=>{
+  if(e.target.matches&&e.target.matches('input'))return;
+  const k=e.key;
+  if(k==='ArrowLeft'||k==='PageDown'){e.preventDefault();go(cur+1)}
+  else if(k==='ArrowRight'||k==='PageUp'){e.preventDefault();go(cur-1)}
+  else if(k===' '||k==='Enter'){e.preventDefault();step()}
+  else if(k==='Home')go(0);else if(k==='End')go(N-1);
+  else if(k==='f'||k==='F'||k==='ب')fs();
+  else if(k==='m'||k==='M'||k==='ة')toggleMenu();
+  else if(k==='Escape')toggleMenu(false);
+});
+/* swipe */
+let tx=null,ty=0;const deck=document.getElementById('deck');
+deck.addEventListener('touchstart',e=>{if(e.target.closest('input')){tx=null;return}tx=e.touches[0].clientX;ty=e.touches[0].clientY},{passive:true});
+deck.addEventListener('touchend',e=>{if(tx===null)return;const dx=e.changedTouches[0].clientX-tx,dy=e.changedTouches[0].clientY-ty;
+  if(Math.abs(dx)>70&&Math.abs(dx)>Math.abs(dy)*1.6)go(cur+(dx>0?1:-1));tx=null},{passive:true});
+
+const m=/^#s(\d+)$/.exec(location.hash||'');go(m?+m[1]:0,true);
+addEventListener('hashchange',()=>{const q=/^#s(\d+)$/.exec(location.hash||'');if(q&&+q[1]!==cur)go(+q[1])});
+
+/* ================= background plexus ================= */
+const cv=document.getElementById('bg'),ctx=cv.getContext('2d');let W,H,dpr,pts=[];
+const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function rs(){dpr=Math.min(2,devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=W*dpr;cv.height=H*dpr;cv.style.width=W+'px';cv.style.height=H+'px';ctx.setTransform(dpr,0,0,dpr,0,0);
+  const n=Math.round(Math.min(70,W*H/22000));pts=Array.from({length:n},()=>({x:Math.random()*W,y:Math.random()*H,vx:(Math.random()-.5)*.25,vy:(Math.random()-.5)*.25}))}
+function frame(){ctx.clearRect(0,0,W,H);
+  for(const p of pts){p.x+=p.vx;p.y+=p.vy;if(p.x<0||p.x>W)p.vx*=-1;if(p.y<0||p.y>H)p.vy*=-1}
+  for(let i=0;i<pts.length;i++)for(let j=i+1;j<pts.length;j++){const a=pts[i],b=pts[j],d=Math.hypot(a.x-b.x,a.y-b.y);
+    if(d<150){ctx.strokeStyle=`rgba(56,189,248,${(1-d/150)*.22})`;ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke()}}
+  ctx.fillStyle='rgba(125,211,252,.7)';for(const p of pts){ctx.beginPath();ctx.arc(p.x,p.y,1.4,0,6.283);ctx.fill()}
+  if(!still)requestAnimationFrame(frame)}
+addEventListener('resize',rs);rs();frame();
+})();
+</script>
+</body>
+</html>
